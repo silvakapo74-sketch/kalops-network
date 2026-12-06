@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: kalops-network
+    runtime: node
+    branch: main
+    autoDeployTrigger: commit
+    plan: 0.5c-512mb
+    numInstances: 1
+    buildCommand: npm ci --include=dev && npm test && npm run build
+    startCommand: npm start -- -H 0.0.0.0 -p "$PORT"
+    healthCheckPath: /regras
+    domains:
+      - network.kalopscosmeticos.com.br
+    disk:
+      name: kalops-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: KALOPS_DATA_DIR
+        value: /var/data/kalops
+      - key: KALOPS_MODE
+        value: sandbox

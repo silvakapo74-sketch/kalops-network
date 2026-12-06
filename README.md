@@ -69,3 +69,14 @@ Comissões são arredondadas por beneficiário. A devolução estorna proporcion
 ## Marca e catálogo
 
 O símbolo oval e as imagens editoriais de produto e barbearia foram extraídos do manual **New Brand Kalops Cosméticos**, fornecido pelo responsável, com crédito de design a Adriano Zuconelli. As cinco fotografias de produto são da própria Kalops, em https://revenda.kalopscosmeticos.com.br/products/originals/ (leave.webp, stone.jpg, oleo.jpg, ice.jpg, orion.webp). O catálogo de atacado consultado apresenta Leave-in R$ 19, Stone Hold R$ 25, Óleo para Barba R$ 38, Shampoo Ice Fresh R$ 32 e Orion R$ 25. São valores de referência desta versão, consultados em 06/12/2026. A **Pomada Efeito Seco é um item separado, com preço de atacado confirmado de R$ 34,00**. A ficha aguarda foto oficial identificada desse produto. As imagens e a marca pertencem aos respectivos titulares.
+
+## Domínio e atualização automática
+
+O arquivo `render.yaml` prepara o Render para servir o Network em **network.kalopscosmeticos.com.br** a partir da branch `main`. A configuração inicial usa sandbox e disco persistente para conservar o SQLite e a chave privada entre versões. O serviço e o disco são pagos. Confira o preço apresentado antes de criar os recursos.
+
+1. No Render, conecte sua conta GitHub, escolha **New → Blueprint** e selecione este repositório e a branch `main`. Revise os recursos e aplique o Blueprint.
+2. No serviço criado, abra **Settings → Custom Domains** e copie o destino DNS indicado para o subdomínio.
+3. No provedor que administra a zona de `kalopscosmeticos.com.br`, crie o CNAME de nome `network` com esse destino. Se o Render solicitar verificação adicional, use o registro exato mostrado pelo serviço. O domínio raiz e o www continuam apontando para a loja.
+4. Verifique o domínio no Render e aguarde a emissão do HTTPS. Os próximos pushes na `main` iniciarão testes e build. Cada versão compilada com sucesso será disponibilizada no mesmo endereço, sem editar o DNS novamente.
+
+Antes da ativação comercial, conclua os passos de operação descritos acima. Os ambientes sandbox e live usam bancos separados no disco.
