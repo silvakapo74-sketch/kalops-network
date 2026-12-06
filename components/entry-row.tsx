@@ -7,11 +7,13 @@ import { useId, useState, type ReactNode } from "react";
 export function EntryRow({
   orderId,
   columns,
+  summary,
   details,
   children,
 }: {
   orderId: string;
   columns: number;
+  summary?: ReactNode;
   details: ReactNode;
   children: ReactNode;
 }) {
@@ -32,7 +34,7 @@ export function EntryRow({
             title={orderId}
           >
             <ChevronRight size={15} aria-hidden="true" />
-            <span>{orderId}</span>
+            {summary ?? <span>{orderId}</span>}
           </button>
         </td>
         {children}

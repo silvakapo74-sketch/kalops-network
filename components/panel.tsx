@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { orderCode } from "@/lib/order-code";
 import {
@@ -67,8 +68,25 @@ function ledger(user: string, days: number, limit: number, offset = 0) {
 }
 type OrderItem = { sku: string; quantity: number; netCents: number };
 
-function EntryDetails({ entry }: { entry: Entry }) {
-  const items: OrderItem[] = JSON.parse(entry.items);
+function ProductThumb({ sku }: { sku: string }) {
+  const photo = products.find((p) => p.id === sku)?.photo;
+  return (
+    <span className="ledger-thumb" aria-hidden="true">
+      {photo ? (
+        <Image
+          src={"/produtos/" + photo}
+          alt=""
+          width={48}
+          height={56}
+          sizes="48px"
+        />
+      ) : (
+        <Package size={19} />
+      )}
+    </span>
+  );
+}
+function EntryDetails({ entry, items }: { entry: Entry; items: OrderItem[] }) {
   // A comissão é arredondada por pedido. As diferenças entre os acumulados
   // distribuem os centavos entre os itens preservando o total da venda.
   let subtotal = 0;
@@ -83,28 +101,51 @@ function EntryDetails({ entry }: { entry: Entry }) {
   const refund = entry.kind === "Estorno";
   return (
     <div className="entry-breakdown">
-      <strong>
-        {refund ? "Produtos da venda original" : "Produtos vendidos"}
-      </strong>
-      <ul>
-        {lines.map((item, index) => (
-          <li key={index}>
-            <div>
-              <b>{products.find((p) => p.id === item.sku)?.name ?? item.sku}</b>
-              <small>
-                Quantidade: {item.quantity} · Valor vendido:{" "}
-                {money(item.netCents)}
-              </small>
-            </div>
-            <div className="entry-share">
-              <small>
-                Sua comissão · {(entry.bps / 100).toLocaleString("pt-BR")}%
-              </small>
-              <b>{money(item.commission)}</b>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <div className="breakdown-title">
+        <h3>{refund ? "Produtos da venda original" : "Produtos vendidos"}</h3>
+        <span>{items.length}</span>
+      </div>
+      <table className="line-items">
+        <thead>
+          <tr>
+            <th scope="col">Produto</th>
+            <th scope="col">Qtd.</th>
+            <th scope="col">Valor unit.</th>
+            <th scope="col">Subtotal</th>
+            <th scope="col">Sua comissão</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lines.map((item, index) => (
+            <tr key={index}>
+              <th scope="row">
+                <div className="line-product">
+                  <ProductThumb sku={item.sku} />
+                  <div>
+                    <strong>
+                      {products.find((p) => p.id === item.sku)?.name ??
+                        item.sku}
+                    </strong>
+                    <small>SKU: {item.sku}</small>
+                  </div>
+                </div>
+              </th>
+              <td data-label="Qtd.">{item.quantity}</td>
+              <td
+                data-label="Valor unit."
+                title="Subtotal líquido dividido pela quantidade"
+              >
+                {money(item.netCents / item.quantity)}
+              </td>
+              <td data-label="Subtotal">{money(item.netCents)}</td>
+              <td data-label="Sua comissão">
+                <strong>{money(item.commission)}</strong>
+                <small>{(entry.bps / 100).toLocaleString("pt-BR")}%</small>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <div className="entry-total">
         <span>Comissão total da venda</span>
         <strong>{money(allocated)}</strong>
@@ -126,11 +167,11 @@ export function Entries({
   full?: boolean;
 }) {
   return data.length ? (
-    <div className="scroller">
+    <div className={full ? "scroller statement-ledger" : "scroller"}>
       <table>
         <thead>
           <tr>
-            <th>Pedido</th>
+            <th>{full ? "Produto / pedido" : "Pedido"}</th>
             <th>Data</th>
             {full && (
               <>
@@ -144,40 +185,78 @@ export function Entries({
           </tr>
         </thead>
         <tbody>
-          {data.map((e) => (
-            <EntryRow
-              key={e.id}
-              orderId={orderCode(e.seq)}
-              columns={full ? 7 : 4}
-              details={<EntryDetails entry={e} />}
-            >
-              <td>{date(e.created)}</td>
-              {full && (
-                <>
-                  <td>{money(e.base)}</td>
-                  <td>
-                    {e.inviter_bps === null
-                      ? e.level + "º nível"
-                      : e.level === 1
-                        ? "Meu cupom"
-                        : "Convite direto"}{" "}
-                    · {(e.bps / 100).toLocaleString("pt-BR")}%
-                  </td>
-                  <td>v{e.plan}</td>
-                </>
-              )}
-              <td>
-                <span className="tag">
-                  {e.kind === "Estorno"
-                    ? "Estornado"
-                    : e.available <= now()
-                      ? "Liberado"
-                      : "Pendente"}
-                </span>
-              </td>
-              <td className="right amount">{money(e.value)}</td>
-            </EntryRow>
-          ))}
+          {data.map((e) => {
+            const items: OrderItem[] = JSON.parse(e.items);
+            const first = items[0];
+            const code = orderCode(e.seq);
+            const origin =
+              e.inviter_bps === null
+                ? e.level + "º nível"
+                : e.level === 1
+                  ? "Meu cupom"
+                  : "Convite direto";
+            const status =
+              e.kind === "Estorno"
+                ? "Estornado"
+                : e.available <= now()
+                  ? "Liberado"
+                  : "Pendente";
+            return (
+              <EntryRow
+                key={e.id}
+                orderId={code}
+                summary={
+                  full && first ? (
+                    <>
+                      <ProductThumb sku={first.sku} />
+                      <span className="ledger-identity">
+                        <strong>
+                          {products.find((p) => p.id === first.sku)?.name ??
+                            first.sku}
+                        </strong>
+                        <small>
+                          Pedido {code}
+                          {items.length > 1 &&
+                            ` · +${items.length - 1} ${items.length === 2 ? "item" : "itens"}`}
+                        </small>
+                      </span>
+                    </>
+                  ) : undefined
+                }
+                columns={full ? 7 : 4}
+                details={
+                  <>
+                    {full && (
+                      <div className="mobile-ledger-meta">
+                        <span>
+                          {date(e.created)} · {status}
+                        </span>
+                        <span>
+                          Base: {money(e.base)} · {origin} · Regra v{e.plan}
+                        </span>
+                      </div>
+                    )}
+                    <EntryDetails entry={e} items={items} />
+                  </>
+                }
+              >
+                <td>{date(e.created)}</td>
+                {full && (
+                  <>
+                    <td>{money(e.base)}</td>
+                    <td>
+                      {origin} · {(e.bps / 100).toLocaleString("pt-BR")}%
+                    </td>
+                    <td>v{e.plan}</td>
+                  </>
+                )}
+                <td>
+                  <span className="tag">{status}</span>
+                </td>
+                <td className="right amount">{money(e.value)}</td>
+              </EntryRow>
+            );
+          })}
         </tbody>
       </table>
     </div>
