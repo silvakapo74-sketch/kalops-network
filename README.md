@@ -1,0 +1,71 @@
+# Kalops Network
+
+Aplicação de revenda da Kalops Cosméticos desenvolvida do zero. Inclui cadastro com indicação, cupom individual, dashboard, extrato financeiro, pedidos, equipe, catálogo, perfil e solicitações de saque via Pix com processamento manual. O site de atacado continua operando separadamente.
+
+## Testar o sistema
+
+Requer Node.js 24.12 ou superior, npm e um diretório persistente com permissão de escrita.
+
+```sh
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Abra http://localhost:3000 e clique em **Explorar demonstração**. Cada visita por esse botão cria uma conta de demonstração independente com vendas fictícias. Para testar desde o primeiro acesso, use **Quero ser revendedor**. O cadastro inicia com saldo zero e abre o dashboard. Acesso por senha e código do autenticador está disponível para administradores.
+
+1. Em **Catálogo**, selecione **Pomada Efeito Seco**, quantidade 1, e confirme a compra de teste. O simulador usa o cupom da conta atual.
+2. No plano inicial do sandbox, R$ 34,00 × 7% geram **R$ 2,38** para o revendedor direto. Confira o pedido no dashboard e o lançamento no extrato. Uma aba já aberta atualiza os dados em até 20 segundos enquanto estiver visível.
+3. Em **Saques**, informe o valor e uma chave Pix fictícia. O pedido reserva o valor disponível. O histórico distingue solicitação, aprovação, pagamento e cancelamento.
+4. Para testar a equipe, copie o link em **Minha rede** e cadastre outro revendedor em uma janela privativa.
+5. Para testar a administração, configure um administrador local no mesmo modo e diretório de dados. Em um terminal privado, defina ADMIN_EMAIL e ADMIN_PASSWORD (12 caracteres ou mais) e execute `npm run admin`. Guarde a chave TOTP exibida no seu autenticador e remova a senha do ambiente após o cadastro. Entre em **Acessar painel → Acesso administrativo** e abra **Administração**.
+6. No sandbox, aprove a solicitação e registre o pagamento **simulado** com uma referência fictícia. O CSV de conciliação discrimina o total líquido de comissões e os estornos por pedido.
+
+## Integração com o checkout
+
+A URL pública de atacado entrega um catálogo e um fluxo próprio de pedido. O código deste projeto implementa **o destino dos eventos**, sem modificar a loja externa. O conector do checkout deve capturar o cupom, consultar o pedido no backend do provedor e emitir um evento após a confirmação do pagamento. A liberação real depende da configuração e validação desse emissor com acesso ao checkout. O simulador local é exclusivo do sandbox.
+
+Configure KALOPS_WEBHOOK_SECRET com um segredo privado de pelo menos 32 caracteres, compartilhado apenas entre os servidores. Envie POST /api/pedidos com JSON UTF-8, Content-Type application/json e os cabeçalhos abaixo.
+
+| Cabeçalho | Valor |
+| --- | --- |
+| x-kalops-timestamp | Timestamp Unix em segundos da tentativa de entrega, com tolerância de cinco minutos |
+| x-kalops-signature | HMAC SHA-256 hexadecimal de timestamp + ponto + bytes exatos do corpo, com o segredo compartilhado |
+
+Exemplo de corpo de pagamento, com cupom real da conta de teste e paidAt correspondente ao horário efetivo de pagamento em segundos:
+
+```json
+{"type":"order.paid","eventId":"evento-unico-1","orderId":"pedido-1001","coupon":"KLP-SEUCUPOM","paidAt":1796562000,"buyerEmail":"cliente@example.com","items":[{"sku":"seco","quantity":1,"netCents":3400}]}
+```
+
+netCents é o **total da linha**, já multiplicado pela quantidade e líquido de descontos, em centavos. O emissor deve excluir frete e itens inelegíveis, ratear descontos do pedido e enviar apenas pedidos elegíveis em BRL. O catálogo do painel é informativo. O backend usa o valor efetivamente pago que veio da integração. O e-mail serve para identificar compra própria e evitar comissão ao próprio comprador.
+
+Exemplo de devolução parcial da base elegível:
+
+```json
+{"type":"order.refunded","eventId":"estorno-unico-1","orderId":"pedido-1001","refundedCents":1700}
+```
+
+Para chargeback, use order.chargeback. refundedCents é o **incremento** da devolução, não o acumulado. O emissor conserva um eventId estável por operação financeira e gera uma assinatura nova a cada tentativa. Eventos repetidos respondem 200 sem duplicar lançamentos. O sistema rejeita reuso conflitante e devolução que exceda a base. Envie o pagamento antes dos estornos e reconcilie as respostas 422 com o pedido na origem.
+
+## Política de teste e saldo
+
+A política inicial do sandbox aplica 7%, 4%, 2%, 1% e 1% a até cinco níveis, condicionados à graduação individual do beneficiário. O cupom identifica o primeiro nível. A graduação considera vendas líquidas no mês de São Paulo do próprio cupom e dos quatro níveis seguintes. Níveis ausentes e inelegíveis ficam sem crédito. A conta que compra não recebe comissão de sua compra. A indicação sozinha não gera remuneração.
+
+As metas de teste em reais são 0, 5.000, 15.000, 50.000 e 150.000. A retenção inicial é zero dias para facilitar o teste. A área administrativa programa versões futuras com percentuais, metas e retenção próprios. Cada pedido guarda a versão e o valor em centavos, e cada lançamento guarda a taxa aplicada. Os percentuais e metas são propostas comerciais.
+
+Comissões são arredondadas por beneficiário. A devolução estorna proporcionalmente a comissão original, pela diferença entre o total acumulado antes e depois da devolução. O histórico conserva créditos e débitos. O saldo disponível desconta reservas e pagamentos. Estornos após um saque aparecem em conciliação. Cada solicitação e mudança de estado gera um registro auditável. O financeiro verifica titularidade e comprovante antes de registrar o Pix manual. A API de transferência automática fica para uma fase futura.
+
+## Operação
+
+- Next.js App Router, React, TypeScript, Tailwind CSS, componente de botão no padrão shadcn/ui, Motion e Lucide. Fontes locais DM Sans e Instrument Serif. SQLite via node:sqlite com WAL e transações de escrita. Uma instância Node com volume persistente. Hospedagem com filesystem efêmero requer outra camada de persistência.
+- `npm test` valida o ciclo financeiro, arredondamento, idempotência, reservas e cenários multinível. `npm run check` verifica os tipos. `npm run build && npm start` gera e executa a versão otimizada.
+- O banco é inicializado na primeira operação de dados. O esquema desta primeira versão está em lib/db.ts. KALOPS_DATA_DIR separa as subpastas sandbox e live. O arquivo private.key protege as chaves Pix e os segredos TOTP com AES-256-GCM. O usuário do serviço precisa manter esse arquivo entre reinícios.
+- Para backup consistente desta versão, interrompa o processo e faça o backup protegido da pasta do modo inteiro (incluindo a chave e os arquivos SQLite auxiliares). Para restaurar, pare a aplicação, restaure a pasta e suas permissões para o mesmo usuário, reinicie e confira o CSV de conciliação e o histórico de saques. Teste restaurações em uma cópia privada.
+- O modo live usa banco separado, exige HTTPS para o cookie e começa sem plano de comissão. Configure um plano aprovado antes de receber pagamentos. A borda HTTPS deve substituir os cabeçalhos de IP/protocolo encaminhados pelo proxy. Armazene segredo do webhook e backups em infraestrutura controlada. Nunca versione dados, .env.local, comprovantes ou chaves.
+- Antes da operação real, validar o emissor do checkout, o cadastro/mapeamento dos cupons na loja, pedidos pagos e devoluções, os acessos da equipe, a tabela de preços, as regras de retenção/recuperação, os termos, a política de privacidade e o procedimento financeiro. As regras de piloto exibidas em /regras devem receber o texto aprovado da empresa para produção.
+- A confirmação do pagamento real depende da conferência humana do comprovante. A conciliação com o banco, análise de contas relacionadas, revisão de devoluções atípicas e atendimento ficam com a operação.
+
+## Marca e catálogo
+
+O símbolo oval e a fotografia de barbearia foram extraídos do manual **New Brand Kalops Cosméticos**, fornecido pelo responsável, com crédito de design a Adriano Zuconelli. As cinco fotografias de produto são da própria Kalops, em https://revenda.kalopscosmeticos.com.br/products/originals/ (leave.webp, stone.jpg, oleo.jpg, ice.jpg, orion.webp). O catálogo de atacado consultado apresenta Leave-in R$ 19, Stone Hold R$ 25, Óleo para Barba R$ 38, Shampoo Ice Fresh R$ 32 e Orion R$ 25. São valores de referência desta versão, consultados em 06/12/2026. A **Pomada Efeito Seco é um item separado, com preço de atacado confirmado de R$ 34,00**. A ficha aguarda foto oficial identificada desse produto. As imagens e a marca pertencem aos respectivos titulares.
