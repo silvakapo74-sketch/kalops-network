@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { orderCode } from "@/lib/order-code";
 import { rows, type User } from "@/lib/db";
 import { money, date, products } from "@/lib/catalog";
 import { updateProfile } from "@/lib/actions";
@@ -41,14 +42,14 @@ export function Profile({ u, q }: { u: User; q: Query }) {
 export function OrderHistory({ u, q }: { u: User; q: Query }) {
   const p = Math.max(1, Math.min(100000, parseInt(q.p || "1") || 1));
   const data = rows<{
-    id: string;
+    seq: number;
     owner: string;
     base: number;
     items: string;
     refunded: number;
     created: number;
   }>(
-    `SELECT o.* FROM orders o LEFT JOIN order_buyers b ON b.order_id=o.id WHERE o.owner=? OR b.user_id=? ORDER BY o.created DESC,o.rowid DESC LIMIT 26 OFFSET ?`,
+    `SELECT o.*,n.seq FROM orders o JOIN order_numbers n ON n.order_id=o.id LEFT JOIN order_buyers b ON b.order_id=o.id WHERE o.owner=? OR b.user_id=? ORDER BY o.created DESC,o.rowid DESC LIMIT 26 OFFSET ?`,
     u.id,
     u.id,
     (p - 1) * 25,
@@ -65,15 +66,13 @@ export function OrderHistory({ u, q }: { u: User; q: Query }) {
           <p className="empty">Seus pedidos confirmados aparecerão aqui.</p>
         )}
         {data.slice(0, 25).map((o) => (
-          <details key={o.id} className="admin-row">
+          <details key={o.seq} className="admin-row">
             <summary>
-              {date(o.created)} ·{" "}
+              {orderCode(o.seq)} · {date(o.created)} ·{" "}
               {o.owner === u.id ? "Venda com cupom" : "Compra própria"} ·{" "}
               {money(o.base - o.refunded)}
             </summary>
-            <small>
-              Pedido {o.id} · Estornado {money(o.refunded)}
-            </small>
+            <small>Estornado {money(o.refunded)}</small>
             {(
               JSON.parse(o.items) as {
                 sku: string;

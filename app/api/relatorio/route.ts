@@ -1,3 +1,4 @@
+import { orderCode } from "@/lib/order-code";
 import { current } from "@/lib/session";
 import { audit, rows } from "@/lib/db";
 export async function GET() {
@@ -10,8 +11,9 @@ export async function GET() {
     refunded: number;
     total: number;
     plan: number;
+    seq: number;
   }>(
-    `SELECT o.id order_id,o.coupon,o.base,o.refunded,coalesce(sum(e.value),0) total,o.plan FROM orders o LEFT JOIN entries e ON e.order_id=o.id GROUP BY o.id ORDER BY o.created DESC`,
+    `SELECT o.id order_id,o.coupon,o.base,o.refunded,coalesce(sum(e.value),0) total,o.plan,n.seq FROM orders o JOIN order_numbers n ON n.order_id=o.id LEFT JOIN entries e ON e.order_id=o.id GROUP BY o.id ORDER BY o.created DESC`,
   );
   audit(a.id, "exportacao", "pedidos");
   const escape = (v: unknown) =>
@@ -21,8 +23,12 @@ export async function GET() {
       .replaceAll('"', '""') +
     '"';
   return new Response(
-    "\ufeffPedido;Cupom;Base centavos;Estorno centavos;Comissão líquida centavos;Plano\r\n" +
-      data.map((row) => Object.values(row).map(escape).join(";")).join("\r\n"),
+    "\ufeffPedido;Cupom;Base centavos;Estorno centavos;Comissão líquida centavos;Plano;Código do pedido\r\n" +
+      data
+        .map(({ seq, ...row }) =>
+          [...Object.values(row), orderCode(seq)].map(escape).join(";"),
+        )
+        .join("\r\n"),
     {
       headers: {
         "Content-Type": "text/csv;charset=utf-8",

@@ -9,6 +9,7 @@ import {
   randomUUID,
 } from "node:crypto";
 import path from "node:path";
+import { orderCodeCapacity } from "./order-code.ts";
 
 export class UserError extends Error {}
 export const sandbox = process.env.KALOPS_MODE !== "live";
@@ -20,8 +21,9 @@ let connection: DatabaseSync;
 export function db() {
   if (connection) return connection;
   mkdirSync(folder, { recursive: true, mode: 0o700 });
-  connection = new DatabaseSync(path.join(folder, "kalops.sqlite"));
-  connection.exec(`
+  const database = new DatabaseSync(path.join(folder, "kalops.sqlite"));
+  try {
+    database.exec(`
     PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000;
     CREATE TABLE IF NOT EXISTS users(
       id TEXT PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL UNIQUE, pass TEXT NOT NULL,
@@ -41,13 +43,37 @@ export function db() {
     CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY,payload TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS payouts(id TEXT PRIMARY KEY,user_id TEXT REFERENCES users(id),amount INTEGER NOT NULL,pix TEXT NOT NULL,mask TEXT NOT NULL,state TEXT NOT NULL,receipt TEXT,created INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY,actor TEXT,action TEXT NOT NULL,ref TEXT NOT NULL,detail TEXT NOT NULL,created INTEGER NOT NULL);
-    PRAGMA user_version=1;
+
   `);
-  if (sandbox)
-    connection
-      .prepare("INSERT OR IGNORE INTO plans VALUES(1,0,?,?,0)")
-      .run("[700,400,200,100,100]", "[0,500000,1500000,5000000,15000000]");
-  return connection;
+    const version = database.prepare("PRAGMA user_version").get()?.user_version;
+    if (Number(version) < 2) {
+      database.exec(`
+      BEGIN IMMEDIATE;
+      CREATE TABLE IF NOT EXISTS order_numbers (
+        seq INTEGER PRIMARY KEY AUTOINCREMENT CHECK(seq BETWEEN 1 AND ${orderCodeCapacity}),
+        order_id TEXT NOT NULL UNIQUE REFERENCES orders(id)
+      );
+      CREATE TRIGGER IF NOT EXISTS assign_order_number AFTER INSERT ON orders BEGIN
+        INSERT INTO order_numbers(order_id) VALUES(NEW.id);
+      END;
+      INSERT INTO order_numbers(order_id)
+        SELECT o.id FROM orders o
+        WHERE NOT EXISTS (SELECT 1 FROM order_numbers n WHERE n.order_id=o.id)
+        ORDER BY o.created,o.rowid;
+      PRAGMA user_version=2;
+      COMMIT;
+    `);
+    }
+    if (sandbox)
+      database
+        .prepare("INSERT OR IGNORE INTO plans VALUES(1,0,?,?,0)")
+        .run("[700,400,200,100,100]", "[0,500000,1500000,5000000,15000000]");
+    connection = database;
+    return connection;
+  } catch (error) {
+    database.close();
+    throw error;
+  }
 }
 export const rows = <T>(sql: string, ...args: SQLInputValue[]) =>
   db()

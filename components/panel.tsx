@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { orderCode } from "@/lib/order-code";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -6,16 +7,16 @@ import {
   Wallet,
   Clock3,
   CircleDollarSign,
-  ChartNoAxesCombined,
   Package,
 } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { Copy, Reveal } from "./client";
+import { GradeProgress } from "./grade-progress";
 import { EntryRow } from "./entry-row";
 import { Button } from "./ui/button";
 import { type User, rows, now, sandbox } from "@/lib/db";
 import { date, money, products, store } from "@/lib/catalog";
-import { wallet, planAt, rank, grades, team } from "@/lib/finance";
+import { wallet, planAt, rank, team } from "@/lib/finance";
 import { simulate, withdraw } from "@/lib/actions";
 
 export type Query = {
@@ -43,7 +44,7 @@ export function Title({ title, sub }: { title: string; sub?: string }) {
 }
 type Entry = {
   id: number;
-  order_id: string;
+  seq: number;
   items: string;
   kind: string;
   created: number;
@@ -56,7 +57,7 @@ type Entry = {
 };
 function ledger(user: string, days: number, limit: number, offset = 0) {
   return rows<Entry>(
-    `SELECT e.*,o.base,o.plan,o.items FROM entries e JOIN orders o ON o.id=e.order_id WHERE user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
+    `SELECT e.*,o.base,o.plan,o.items,n.seq FROM entries e JOIN orders o ON o.id=e.order_id JOIN order_numbers n ON n.order_id=o.id WHERE e.user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
     user,
     now() - days * 86400,
     limit,
@@ -145,7 +146,7 @@ export function Entries({
           {data.map((e) => (
             <EntryRow
               key={e.id}
-              orderId={e.order_id}
+              orderId={orderCode(e.seq)}
               columns={full ? 7 : 4}
               details={<EntryDetails entry={e} />}
             >
@@ -321,6 +322,7 @@ export function Overview({ u, q }: { u: User; q: Query }) {
           <small>Saques pagos por Pix</small>
         </div>
       </section>
+      {plan && r && <GradeProgress plan={plan} progress={r} />}
       <div className="middle-row">
         <section className="card chart-card">
           <div className="card-top">
@@ -351,13 +353,6 @@ export function Overview({ u, q }: { u: User; q: Query }) {
         </div>
         <Entries data={ledger(u.id, d, 5)} />
       </section>
-      {r && (
-        <p className="grade-note">
-          <ChartNoAxesCombined size={16} /> {grades[r.level - 1]} · Volume da
-          equipe neste mês {money(r.volume)}
-          {r.next && " · Próxima meta " + money(r.next)}
-        </p>
-      )}
     </Reveal>
   );
 }

@@ -1026,3 +1026,30 @@ details .fields {
 .entry-breakdown small { display: block; font-size: 11px; }
 .entry-share { flex: none; text-align: right; }
 .entry-total { border-top: 1px solid var(--line); }
+
+.grade-progress { margin: 18px 0; padding: clamp(16px, 2vw, 25px); }
+.grade-header, .grade-target > div { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.grade-header p { margin-top: 5px; font-size: 13px; }
+.grade-volume { text-align: right; }
+.grade-volume strong { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
+.grade-target { margin: 18px 0; }
+.grade-target > div span, .grade-target p { font-size: 12px; color: var(--muted); }
+.grade-target progress { appearance: none; display: block; width: 100%; height: 6px; background: var(--soft); border: 0; border-radius: 3px; overflow: hidden; margin: 8px 0; }
+.grade-target progress::-webkit-progress-bar { background: var(--soft); }
+.grade-target progress::-webkit-progress-value { background: var(--ink); }
+.grade-target progress::-moz-progress-bar { background: var(--ink); }
+.grade-steps { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 8px; list-style: none; }
+.grade-steps li { min-width: 0; display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+.grade-step-label, .grade-complete { display: flex; gap: 6px; align-items: center; }
+.grade-step-label { margin-bottom: 4px; }
+.grade-steps li[aria-current] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.grade-steps li[aria-current] small { color: var(--on-dark-muted); }
+.grade-steps li > span { font-variant-numeric: tabular-nums; font-size: 13px; }
+.grade-complete { margin: 16px 0; }
+@media (max-width:1050px) {
+  .grade-steps { display: flex; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+  .grade-steps li { flex: 0 0 148px; scroll-snap-align: start; }
+}
+@media (max-width:760px) {
+  .grade-volume { text-align: left; }
+}
