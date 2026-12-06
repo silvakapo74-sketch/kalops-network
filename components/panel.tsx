@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { Copy, Reveal } from "./client";
+import { EntryRow } from "./entry-row";
 import { Button } from "./ui/button";
 import { type User, rows, now, sandbox } from "@/lib/db";
 import { date, money, products, store } from "@/lib/catalog";
@@ -43,6 +44,7 @@ export function Title({ title, sub }: { title: string; sub?: string }) {
 type Entry = {
   id: number;
   order_id: string;
+  items: string;
   kind: string;
   created: number;
   level: number;
@@ -54,11 +56,64 @@ type Entry = {
 };
 function ledger(user: string, days: number, limit: number, offset = 0) {
   return rows<Entry>(
-    `SELECT e.*,o.base,o.plan FROM entries e JOIN orders o ON o.id=e.order_id WHERE user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
+    `SELECT e.*,o.base,o.plan,o.items FROM entries e JOIN orders o ON o.id=e.order_id WHERE user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
     user,
     now() - days * 86400,
     limit,
     offset,
+  );
+}
+type OrderItem = { sku: string; quantity: number; netCents: number };
+
+function EntryDetails({ entry }: { entry: Entry }) {
+  const items: OrderItem[] = JSON.parse(entry.items);
+  // A comissão é arredondada por pedido. As diferenças entre os acumulados
+  // distribuem os centavos entre os itens preservando o total da venda.
+  let subtotal = 0;
+  let allocated = 0;
+  const lines = items.map((item) => {
+    subtotal += item.netCents;
+    const accrued = Math.round((subtotal * entry.bps) / 10000);
+    const commission = accrued - allocated;
+    allocated = accrued;
+    return { ...item, commission };
+  });
+  const refund = entry.kind === "Estorno";
+  return (
+    <div className="entry-breakdown">
+      <strong>
+        {refund ? "Produtos da venda original" : "Produtos vendidos"}
+      </strong>
+      <ul>
+        {lines.map((item, index) => (
+          <li key={index}>
+            <div>
+              <b>{products.find((p) => p.id === item.sku)?.name ?? item.sku}</b>
+              <small>
+                Quantidade: {item.quantity} · Valor vendido:{" "}
+                {money(item.netCents)}
+              </small>
+            </div>
+            <div className="entry-share">
+              <small>
+                Sua comissão · {(entry.bps / 100).toLocaleString("pt-BR")}%
+              </small>
+              <b>{money(item.commission)}</b>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="entry-total">
+        <span>Comissão total da venda</span>
+        <strong>{money(allocated)}</strong>
+      </div>
+      {refund && (
+        <div className="entry-total">
+          <span>Estorno deste lançamento</span>
+          <strong>{money(entry.value)}</strong>
+        </div>
+      )}
+    </div>
   );
 }
 export function Entries({
@@ -88,10 +143,12 @@ export function Entries({
         </thead>
         <tbody>
           {data.map((e) => (
-            <tr key={e.id}>
-              <td className="ref" title={e.order_id}>
-                {e.order_id}
-              </td>
+            <EntryRow
+              key={e.id}
+              orderId={e.order_id}
+              columns={full ? 7 : 4}
+              details={<EntryDetails entry={e} />}
+            >
               <td>{date(e.created)}</td>
               {full && (
                 <>
@@ -112,7 +169,7 @@ export function Entries({
                 </span>
               </td>
               <td className="right amount">{money(e.value)}</td>
-            </tr>
+            </EntryRow>
           ))}
         </tbody>
       </table>

@@ -1012,3 +1012,17 @@ details .fields {
     scroll-behavior: auto !important;
   }
 }
+
+.entry-row { cursor: pointer; }
+.entry-row:hover, .entry-row:focus-within { background: var(--paper); }
+.entry-toggle { display: flex; align-items: center; gap: 7px; max-width: 100%; text-align: left; }
+.entry-toggle svg { flex: none; }
+.entry-toggle span { overflow: hidden; text-overflow: ellipsis; }
+.entry-toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+.entry-details { white-space: normal; background: var(--paper); }
+.entry-breakdown { max-width: 700px; padding: 6px 0; }
+.entry-breakdown ul { margin: 6px 0; }
+.entry-breakdown li, .entry-total { display: flex; justify-content: space-between; align-items: start; gap: 12px; padding: 8px 0; }
+.entry-breakdown small { display: block; font-size: 11px; }
+.entry-share { flex: none; text-align: right; }
+.entry-total { border-top: 1px solid var(--line); }
