@@ -2,18 +2,20 @@
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ChevronRight } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 
 export function EntryRow({
   orderId,
   columns,
   summary,
+  entranceIndex,
   details,
   children,
 }: {
   orderId: string;
   columns: number;
   summary?: ReactNode;
+  entranceIndex?: number;
   details: ReactNode;
   children: ReactNode;
 }) {
@@ -23,7 +25,18 @@ export function EntryRow({
 
   return (
     <>
-      <tr className="entry-row" onClick={() => setExpanded(!expanded)}>
+      <tr
+        className="entry-row"
+        data-open={expanded || undefined}
+        style={
+          entranceIndex === undefined
+            ? undefined
+            : ({
+                "--entry-delay": `${Math.min(entranceIndex, 7) * 52}ms`,
+              } as CSSProperties)
+        }
+        onClick={() => setExpanded((value) => !value)}
+      >
         <td className="ref">
           <button
             type="button"
@@ -55,7 +68,10 @@ export function EntryRow({
                   closed: { height: 0, opacity: 0 },
                   open: { height: "auto", opacity: 1 },
                 }}
-                transition={{ duration: reduced ? 0 : 0.28, ease: "easeOut" }}
+                transition={{
+                  duration: reduced ? 0 : expanded ? 0.46 : 0.24,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
               >
                 <div className="detail-inset">{details}</div>
               </motion.div>

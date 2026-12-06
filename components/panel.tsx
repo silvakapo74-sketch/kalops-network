@@ -185,7 +185,7 @@ export function Entries({
           </tr>
         </thead>
         <tbody>
-          {data.map((e) => {
+          {data.map((e, index) => {
             const items: OrderItem[] = JSON.parse(e.items);
             const first = items[0];
             const code = orderCode(e.seq);
@@ -205,6 +205,7 @@ export function Entries({
               <EntryRow
                 key={e.id}
                 orderId={code}
+                entranceIndex={full ? index : undefined}
                 summary={
                   full && first ? (
                     <>

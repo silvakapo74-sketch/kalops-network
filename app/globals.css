@@ -1129,3 +1129,30 @@ details .fields {
   .landing .hero::after { background:linear-gradient(to top,#101010 36%,rgb(16 16 16 / 88%) 49%,transparent 77%); }
   .landing .hero h1 { font-size:clamp(42px,10vw,64px); }
 }
+
+.entry-row[data-open] { background: var(--soft); }
+.entry-row[data-open] > .ref { box-shadow: inset 3px 0 var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .statement-ledger .entry-row {
+    animation: kalops-enter 460ms cubic-bezier(.22, 1, .36, 1) var(--entry-delay, 0ms) backwards;
+  }
+  .entry-row { transition: background-color 180ms ease; }
+  .entry-breakdown .ledger-thumb { animation: ledger-photo-in 500ms cubic-bezier(.2,.85,.3,1) 60ms backwards; }
+  .entry-breakdown .line-product > div,
+  .entry-breakdown .line-items td,
+  .entry-breakdown .entry-total { animation: ledger-value-in 380ms ease-out 100ms backwards; }
+  .entry-breakdown .line-items td:last-child { animation-delay: 155ms; }
+  .entry-breakdown .entry-total { animation-delay: 200ms; }
+  @keyframes ledger-photo-in {
+    from { opacity: 0; transform: translateX(-9px) scale(.78); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes ledger-value-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .entry-row .ledger-thumb img { transition: transform 240ms ease-out; }
+  .entry-row:hover .ledger-thumb img { transform: scale(1.1); }
+}
