@@ -93,7 +93,7 @@ test("graduação desbloqueia nível e o plano fica associado ao pedido", () => 
     items: [{ sku: "seco", quantity: 150, netCents: 510000 }],
   };
   processEvent(e);
-  assert.equal(wallet(s.id).total, 20400);
+  assert.equal(wallet(s.id).total, 15300);
   assert.equal(wallet(u.id).total, 35700);
   run(
     "INSERT INTO plans(starts,rates,goals,hold) VALUES(?,?,?,?)",

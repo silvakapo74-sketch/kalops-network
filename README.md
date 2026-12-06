@@ -50,7 +50,7 @@ Para chargeback, use order.chargeback. refundedCents é o **incremento** da devo
 
 ## Política de teste e saldo
 
-A política inicial do sandbox aplica 7%, 4%, 2%, 1% e 1% a até cinco níveis, condicionados à graduação individual do beneficiário. O cupom identifica o primeiro nível. A graduação considera vendas líquidas no mês de São Paulo do próprio cupom e dos quatro níveis seguintes. Níveis ausentes e inelegíveis ficam sem crédito. A conta que compra não recebe comissão de sua compra. A indicação sozinha não gera remuneração.
+A política inicial do sandbox aplica 7%, 3%, 4%, 3% e 3% por profundidade. As graduações mensais liberam respectivamente 7%, 10%, 14%, 17% e 20% na soma dos níveis. Cada venda remunera o beneficiário pela taxa da sua profundidade. O cupom identifica o primeiro nível. A graduação considera vendas líquidas no mês de São Paulo do próprio cupom e dos quatro níveis seguintes. Níveis ausentes e inelegíveis ficam sem crédito. A conta que compra não recebe comissão de sua compra. A indicação sozinha não gera remuneração.
 
 As metas de teste em reais são 0, 5.000, 15.000, 50.000 e 150.000. A retenção inicial é zero dias para facilitar o teste. A área administrativa programa versões futuras com percentuais, metas e retenção próprios. Cada pedido guarda a versão e o valor em centavos, e cada lançamento guarda a taxa aplicada. Os percentuais e metas são propostas comerciais.
 

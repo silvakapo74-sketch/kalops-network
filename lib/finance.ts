@@ -49,6 +49,14 @@ export type Plan = {
   hold: number;
 };
 export const grades = ["Revendedor", "Bronze", "Prata", "Ouro", "Diamante"];
+export function commissionTiers(plan: Plan) {
+  const rates: number[] = JSON.parse(plan.rates);
+  let cumulative = 0;
+  return rates.map((rate) => {
+    cumulative += rate;
+    return { rate, cumulative };
+  });
+}
 export const planAt = (time = now()) =>
   one<Plan>(
     "SELECT * FROM plans WHERE starts<=? ORDER BY starts DESC LIMIT 1",

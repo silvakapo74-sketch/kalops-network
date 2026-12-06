@@ -1,6 +1,6 @@
 import { Award, Check, LockKeyhole } from "lucide-react";
 import { money } from "@/lib/catalog";
-import { grades, type Plan, type rank } from "@/lib/finance";
+import { commissionTiers, grades, type Plan, type rank } from "@/lib/finance";
 
 export function GradeProgress({
   plan,
@@ -10,7 +10,7 @@ export function GradeProgress({
   progress: ReturnType<typeof rank>;
 }) {
   const goals: number[] = JSON.parse(plan.goals);
-  const rates: number[] = JSON.parse(plan.rates);
+  const tiers = commissionTiers(plan);
   const { level, volume, next } = progress;
   const current = grades[level - 1];
   const percent = (bps: number) => (bps / 100).toLocaleString("pt-BR") + "%";
@@ -18,9 +18,10 @@ export function GradeProgress({
     <section className="card grade-progress" aria-labelledby="grade-title">
       <header className="grade-header">
         <div>
-          <h2 id="grade-title">Graduação e recompensas</h2>
+          <h2 id="grade-title">Graduação mensal e recompensas</h2>
           <p>
-            Graduação atual: <strong>{current}</strong>
+            <strong>{current}</strong> · {percent(tiers[level - 1].cumulative)}{" "}
+            na soma dos níveis liberados
           </p>
         </div>
         <div className="grade-volume">
@@ -32,9 +33,9 @@ export function GradeProgress({
         <div className="grade-target">
           <div>
             <strong>
-              Faltam {money(next - volume)} para {grades[level]}
+              Faltam {money(next - volume)} neste mês para {grades[level]}
             </strong>
-            <span>Meta: {money(next)}</span>
+            <span>Meta mensal: {money(next)}</span>
           </div>
           <progress
             value={volume}
@@ -42,8 +43,10 @@ export function GradeProgress({
             aria-label={`Progresso para ${grades[level]}`}
           />
           <p>
-            Ao atingir a meta, você também pode receber {percent(rates[level])}{" "}
-            sobre as vendas elegíveis do {level + 1}º nível da rede.
+            Ao atingir {grades[level]}, a soma passa para{" "}
+            {percent(tiers[level].cumulative)}. Você libera mais{" "}
+            {percent(tiers[level].rate)} sobre as vendas elegíveis do{" "}
+            {level + 1}º nível da rede.
           </p>
         </div>
       ) : (
@@ -73,7 +76,10 @@ export function GradeProgress({
               <strong>{grades[i]}</strong>
               <span>{goal ? money(goal) : "Sem mínimo"}</span>
               <small>
-                {percent(rates[i])} no {i + 1}º nível
+                {percent(tiers[i].cumulative)} acumulados nos níveis
+              </small>
+              <small>
+                {percent(tiers[i].rate)} sobre vendas do {i + 1}º nível
               </small>
             </li>
           );

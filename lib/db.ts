@@ -64,10 +64,24 @@ export function db() {
       COMMIT;
     `);
     }
-    if (sandbox)
+    if (sandbox) {
+      const rates = "[700,300,400,300,300]";
       database
         .prepare("INSERT OR IGNORE INTO plans VALUES(1,0,?,?,0)")
-        .run("[700,400,200,100,100]", "[0,500000,1500000,5000000,15000000]");
+        .run(rates, "[0,500000,1500000,5000000,15000000]");
+      // O piloto anterior mantém sua versão para os pedidos históricos.
+      // Só substituir o plano padrão se ele ainda for o vigente.
+      database
+        .prepare(
+          `
+        INSERT INTO plans(starts,rates,goals,hold)
+        SELECT unixepoch(), ?, goals, hold FROM plans
+        WHERE id=1 AND starts=0 AND rates='[700,400,200,100,100]'
+          AND id=(SELECT id FROM plans WHERE starts<=unixepoch() ORDER BY starts DESC LIMIT 1)
+      `,
+        )
+        .run(rates);
+    }
     connection = database;
     return connection;
   } catch (error) {

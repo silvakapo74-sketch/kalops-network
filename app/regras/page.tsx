@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { sandbox } from "@/lib/db";
-import { planAt, grades } from "@/lib/finance";
+import { planAt, grades, commissionTiers } from "@/lib/finance";
 export const dynamic = "force-dynamic";
 export default function Page() {
   const plan = planAt();
@@ -14,7 +14,7 @@ export default function Page() {
         produtos após a confirmação do pagamento. A renda depende das vendas e
         dos custos de cada participante.
       </p>
-      <h2>Comissões e graduação</h2>
+      <h2>Comissões e graduação mensal</h2>
       {plan ? (
         <>
           <p>
@@ -22,22 +22,26 @@ export default function Page() {
             {plan.id}. A base é o total dos produtos após descontos, excluindo o
             frete. A graduação considera o volume líquido das vendas com cupom
             na equipe no mês de São Paulo, incluindo seu cupom. Cada graduação
-            abre mais um nível.
+            abre mais um nível. A soma dos percentuais considera todos os níveis
+            liberados. Cada venda paga ao revendedor a taxa correspondente à sua
+            posição na rede.
           </p>
           <table>
             <thead>
               <tr>
                 <th>Graduação</th>
                 <th>Nível</th>
-                <th>Percentual do nível</th>
+                <th>Taxa do nível</th>
+                <th>Soma dos níveis</th>
               </tr>
             </thead>
             <tbody>
-              {(JSON.parse(plan.rates) as number[]).map((r, i) => (
+              {commissionTiers(plan).map(({ rate, cumulative }, i) => (
                 <tr key={i}>
                   <td>{grades[i]}</td>
                   <td>{i + 1}</td>
-                  <td>{r / 100}%</td>
+                  <td>{rate / 100}%</td>
+                  <td>{cumulative / 100}%</td>
                 </tr>
               ))}
             </tbody>
