@@ -8,6 +8,7 @@ import {
   timingSafeEqual,
   randomUUID,
 } from "node:crypto";
+import { sellerRates, qualificationGoals, inviterRate } from "./policy.ts";
 import path from "node:path";
 import { orderCodeCapacity } from "./order-code.ts";
 
@@ -64,24 +65,36 @@ export function db() {
       COMMIT;
     `);
     }
+    database.exec("BEGIN IMMEDIATE");
+    if (
+      Number(database.prepare("PRAGMA user_version").get()?.user_version) < 3
+    ) {
+      database.exec(`
+        ALTER TABLE users ADD COLUMN invite_code TEXT;
+        UPDATE users SET invite_code='REV-' || hex(randomblob(6));
+        CREATE UNIQUE INDEX users_invite ON users(invite_code);
+        ALTER TABLE plans ADD COLUMN inviter_bps INTEGER;
+        PRAGMA user_version=3;
+      `);
+    }
     if (sandbox) {
-      const rates = "[700,300,400,300,300]";
-      database
-        .prepare("INSERT OR IGNORE INTO plans VALUES(1,0,?,?,0)")
-        .run(rates, "[0,500000,1500000,5000000,15000000]");
-      // O piloto anterior mantém sua versão para os pedidos históricos.
-      // Só substituir o plano padrão se ele ainda for o vigente.
+      const rates = JSON.stringify(sellerRates),
+        goals = JSON.stringify(qualificationGoals);
       database
         .prepare(
-          `
-        INSERT INTO plans(starts,rates,goals,hold)
-        SELECT unixepoch(), ?, goals, hold FROM plans
-        WHERE id=1 AND starts=0 AND rates='[700,400,200,100,100]'
-          AND id=(SELECT id FROM plans WHERE starts<=unixepoch() ORDER BY starts DESC LIMIT 1)
-      `,
+          "INSERT OR IGNORE INTO plans(id,starts,rates,goals,hold,inviter_bps) VALUES(1,0,?,?,0,?)",
         )
-        .run(rates);
+        .run(rates, goals, inviterRate);
+      database
+        .prepare(
+          `INSERT INTO plans(starts,rates,goals,hold,inviter_bps)
+        SELECT unixepoch(),?,?,hold,? FROM plans
+        WHERE id=(SELECT id FROM plans WHERE starts<=unixepoch() ORDER BY starts DESC LIMIT 1)
+          AND inviter_bps IS NULL AND starts<unixepoch()`,
+        )
+        .run(rates, goals, inviterRate);
     }
+    database.exec("COMMIT");
     connection = database;
     return connection;
   } catch (error) {
@@ -156,6 +169,7 @@ export type User = {
   name: string;
   email: string;
   coupon: string;
+  invite_code: string;
   role: string;
   status: string;
   demo: number;
@@ -174,12 +188,13 @@ export function newUser(
   const id = randomUUID(),
     coupon = "KLP-" + randomBytes(4).toString("hex").toUpperCase();
   run(
-    "INSERT INTO users(id,name,email,pass,coupon,sponsor,demo,terms,created) VALUES(?,?,?,?,?,?,?,?,?)",
+    "INSERT INTO users(id,name,email,pass,coupon,invite_code,sponsor,demo,terms,created) VALUES(?,?,?,?,?,?,?,?,?,?)",
     id,
     name,
     email,
     hashPass(pass),
     coupon,
+    "REV-" + randomBytes(6).toString("hex").toUpperCase(),
     sponsor,
     Number(demo),
     "piloto-v1",

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, useReducedMotion } from "motion/react";
+
 import Link from "next/link";
 import {
   UserRound,
@@ -17,17 +17,7 @@ import {
   X,
 } from "lucide-react";
 export function Reveal({ children }: { children: React.ReactNode }) {
-  const reduced = useReducedMotion();
-  return (
-    <motion.div
-      initial={false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: reduced ? 0 : 0.22 }}
-      layout={reduced ? false : "position"}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className="overview-reveal">{children}</div>;
 }
 export function Copy({
   text,

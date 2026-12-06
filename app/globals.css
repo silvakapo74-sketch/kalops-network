@@ -1053,3 +1053,49 @@ details .fields {
 @media (max-width:760px) {
   .grade-volume { text-align: left; }
 }
+
+/* Entrada editorial e transições do painel Kalops. */
+.landing > header { position: sticky; top: 0; z-index: 4; padding-block: 12px; background: rgb(18 18 18 / 94%); backdrop-filter: blur(16px); }
+.landing .hero { position: relative; isolation: isolate; display: flex; overflow: hidden; min-height: clamp(530px, 76svh, 820px); background: #101010; }
+.landing .hero-photo { position: absolute; inset: 0 0 0 27%; height: auto; z-index: -2; }
+.landing .hero-photo img { object-position: 70% center; filter: grayscale(1); }
+.landing .hero::after { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,#101010 22%,rgb(16 16 16 / 93%) 35%,rgb(16 16 16 / 32%) 61%,transparent 82%); }
+.landing .hero-copy { padding: 65px 6vw; max-width: 790px; }
+.landing .hero h1 { font-size: clamp(46px,6.2vw,98px); line-height: .99; letter-spacing: -.06em; }
+.landing .hero-copy p { max-width: 38ch; }
+.landing .hero .btn, .landing .nav-login { border-radius: 40px; }
+.landing .hero .outline { border-color: #aaa; background: rgb(0 0 0 / 45%); color: white; }
+.landing .steps { padding-block: clamp(32px,5vw,80px); background: var(--paper); }
+.landing .steps h2 { font-size: clamp(24px,2.6vw,38px); margin-block: 18px 8px; }
+.shell .card, .shell .balance { border-radius: 14px; }
+.balance-art { background: url('/brand/pomada-editorial.jpg') 60% center/cover; mask-image:linear-gradient(to right,transparent,#000); opacity:.45; filter:grayscale(1); width:53%; }
+.balance-art span { display:none; }
+.grade-steps { grid-template-columns: repeat(auto-fit,minmax(110px,1fr)); }
+.inviter-note { margin-top:12px; font-size:12px; }
+.invite-field legend { font-weight:550; font-size:13px; }
+.invite-field > div { display:flex; gap:22px; margin:8px 0; }
+.invite-field > div label { display:flex; align-items:center; gap:6px; }
+.invite-field input[type=radio] { width:auto; accent-color:var(--ink); }
+.animated-details { padding:0; }
+.detail-inset { padding:10px 20px; }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes kalops-enter { from { opacity:0; transform:translateY(16px) } to { opacity:1; transform:none } }
+  @keyframes kalops-focus { from { transform: scale(1.07) } to { transform:scale(1) } }
+  @keyframes kalops-fill { from { transform:scaleX(0) } to { transform:scaleX(1) } }
+  .landing .hero-photo img { animation:kalops-focus 1.3s cubic-bezier(.2,.7,.3,1) both; }
+  .hero-copy > *, .overview-reveal > .balance-row, .overview-reveal > .grade-progress { animation:kalops-enter .65s cubic-bezier(.2,.7,.25,1) backwards; }
+  .hero-copy h1, .overview-reveal > .grade-progress { animation-delay:.1s; }
+  .hero-copy p { animation-delay:.18s; }
+  .hero-copy .actions { animation-delay:.25s; }
+  .grade-target progress { transform-origin:left; animation:kalops-fill .8s ease-out both; }
+  .entry-toggle svg { transition:transform .24s ease; }
+  .landing .btn svg { transition:transform .2s ease; }
+  .landing .btn:hover svg { transform:translateX(3px); }
+}
+@media (max-width:760px) {
+  .landing .hero { min-height:660px; align-items:end; }
+  .landing .hero-copy { align-self:end; padding:240px 6vw 38px; }
+  .landing .hero-photo { inset:0 0 38%; }
+  .landing .hero::after { background:linear-gradient(to top,#101010 36%,rgb(16 16 16 / 88%) 49%,transparent 77%); }
+  .landing .hero h1 { font-size:clamp(42px,10vw,64px); }
+}

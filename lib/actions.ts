@@ -28,6 +28,7 @@ import {
   digest,
 } from "./session";
 import { processEvent, requestPayout, settle } from "./finance";
+import { inviterRate } from "./policy";
 import { products } from "./catalog";
 
 const field = (f: FormData, k: string) => String(f.get(k) || "").trim();
@@ -56,17 +57,22 @@ export async function register(f: FormData) {
       pass = z.string().min(10).max(128).parse(f.get("pass"));
     if (!f.get("terms"))
       throw new UserError("Leia e aceite as regras do programa.");
-    const code = field(f, "ref").toUpperCase(),
+    const choice = z.enum(["sim", "nao"]).parse(f.get("hasInvite"));
+    const code = choice === "sim" ? field(f, "ref").toUpperCase() : "",
       s = code
         ? one<User>(
-            "SELECT id FROM users WHERE coupon=? AND status='ativo'",
+            "SELECT id FROM users WHERE invite_code=? AND status='ativo'",
             code,
           )
         : undefined;
-    if (code && !s) throw new UserError("Cupom de indicação inválido.");
+    if (choice === "sim" && !s)
+      throw new UserError("Cupom de indicação inválido.");
     u = newUser(name, email, pass, s?.id || null);
   } catch (e) {
-    failure("/cadastro", e);
+    const params = new URLSearchParams({ erro: message(e) });
+    if (field(f, "hasInvite") === "sim")
+      params.set("convite", field(f, "ref").slice(0, 24));
+    redirect("/cadastro?" + params.toString());
   }
   await signIn(u);
   redirect("/painel");
@@ -204,12 +210,15 @@ export async function manage(f: FormData) {
       const hold = z.coerce.number().int().min(0).max(365).parse(f.get("hold"));
       const start = Date.parse(field(f, "start") + "T00:00:00-03:00") / 1000;
       if (
-        rates.length !== 5 ||
+        rates.length !== 4 ||
         rates.some(
           (n) => !Number.isFinite(n) || n < 0 || !Number.isInteger(n * 100),
         ) ||
-        rates.reduce((s, n) => s + n, 0) > 100 ||
-        goals.length !== 5 ||
+        rates.some(
+          (n, i) =>
+            n * 100 + inviterRate > 10000 || (i > 0 && n < rates[i - 1]),
+        ) ||
+        goals.length !== 4 ||
         goals[0] !== 0 ||
         goals.some(
           (n, i) =>
@@ -227,11 +236,12 @@ export async function manage(f: FormData) {
         if (one("SELECT 1 FROM plans WHERE starts=?", start))
           throw new UserError("Já existe uma versão nesta data.");
         run(
-          "INSERT INTO plans(starts,rates,goals,hold) VALUES(?,?,?,?)",
+          "INSERT INTO plans(starts,rates,goals,hold,inviter_bps) VALUES(?,?,?,?,?)",
           start,
           JSON.stringify(rates.map((n) => Math.round(n * 100))),
           JSON.stringify(goals.map((n) => n * 100)),
           hold,
+          inviterRate,
         );
         audit(a.id, "plano.criado", String(start));
       });

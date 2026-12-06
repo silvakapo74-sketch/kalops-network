@@ -1,3 +1,4 @@
+import { InviteField } from "./invite-field";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 import { Brand } from "./brand";
@@ -6,7 +7,7 @@ import { register, login, demo } from "@/lib/actions";
 import { sandbox } from "@/lib/db";
 export function Auth({
   signup = false,
-  refCode = "",
+  refCode,
   error,
 }: {
   signup?: boolean;
@@ -70,10 +71,7 @@ export function Auth({
           </label>
           {signup ? (
             <>
-              <label>
-                Cupom de indicação (opcional)
-                <input name="ref" defaultValue={refCode} maxLength={24} />
-              </label>
+              <InviteField code={refCode} />
               <label className="check">
                 <input type="checkbox" required name="terms" />{" "}
                 <span>

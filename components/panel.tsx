@@ -45,6 +45,7 @@ export function Title({ title, sub }: { title: string; sub?: string }) {
 type Entry = {
   id: number;
   seq: number;
+  inviter_bps: number | null;
   items: string;
   kind: string;
   created: number;
@@ -57,7 +58,7 @@ type Entry = {
 };
 function ledger(user: string, days: number, limit: number, offset = 0) {
   return rows<Entry>(
-    `SELECT e.*,o.base,o.plan,o.items,n.seq FROM entries e JOIN orders o ON o.id=e.order_id JOIN order_numbers n ON n.order_id=o.id WHERE e.user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
+    `SELECT e.*,o.base,o.plan,o.items,n.seq,p.inviter_bps FROM entries e JOIN orders o ON o.id=e.order_id JOIN order_numbers n ON n.order_id=o.id JOIN plans p ON p.id=o.plan WHERE e.user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
     user,
     now() - days * 86400,
     limit,
@@ -134,7 +135,7 @@ export function Entries({
             {full && (
               <>
                 <th>Base do pedido</th>
-                <th>Nível / taxa</th>
+                <th>Origem / taxa</th>
                 <th>Regra</th>
               </>
             )}
@@ -155,7 +156,12 @@ export function Entries({
                 <>
                   <td>{money(e.base)}</td>
                   <td>
-                    {e.level}º · {e.bps / 100}%
+                    {e.inviter_bps === null
+                      ? e.level + "º nível"
+                      : e.level === 1
+                        ? "Meu cupom"
+                        : "Convite direto"}{" "}
+                    · {(e.bps / 100).toLocaleString("pt-BR")}%
                   </td>
                   <td>v{e.plan}</td>
                 </>
@@ -333,11 +339,16 @@ export function Overview({ u, q }: { u: User; q: Query }) {
         </section>
         <section className="card coupon">
           <TicketPercent size={22} />
-          <h2>Seu cupom</h2>
-          <p>Compartilhe com seus clientes para identificar suas vendas.</p>
+          <h2>Cupons da revenda</h2>
+          <p>Cupom de compra · para a barbearia usar no pedido.</p>
           <div className="coupon-code">
             {u.coupon}
             <Copy text={u.coupon} />
+          </div>
+          <p>Cupom de indicação · para outro revendedor se cadastrar.</p>
+          <div className="coupon-code">
+            {u.invite_code}
+            <Copy text={u.invite_code} />
           </div>
           <Link className="text-link" href="/painel/rede">
             Minha rede <ArrowRight size={14} />
@@ -394,7 +405,7 @@ export function Network({ u, q }: { u: User; q: Query }) {
           .toLowerCase()
           .includes((q.q || "").toLowerCase()),
     ),
-    url = "/cadastro?ref=" + u.coupon;
+    url = "/cadastro?convite=" + u.invite_code;
   return (
     <>
       <Title

@@ -1,3 +1,5 @@
+import { money } from "@/lib/catalog";
+import { percent } from "@/lib/policy";
 import Link from "next/link";
 import { sandbox } from "@/lib/db";
 import { planAt, grades, commissionTiers } from "@/lib/finance";
@@ -21,27 +23,38 @@ export default function Page() {
             {sandbox ? "Cenário de demonstração" : "Plano vigente"} · versão{" "}
             {plan.id}. A base é o total dos produtos após descontos, excluindo o
             frete. A graduação considera o volume líquido das vendas com cupom
-            na equipe no mês de São Paulo, incluindo seu cupom. Cada graduação
-            abre mais um nível. A soma dos percentuais considera todos os níveis
-            liberados. Cada venda paga ao revendedor a taxa correspondente à sua
-            posição na rede.
+            na equipe no mês de São Paulo, incluindo seu cupom. A graduação
+            alcançada com o pedido define a taxa daquela venda.{" "}
+            {plan.inviter_bps !== null
+              ? "Quem vende com seu cupom recebe a taxa integral da graduação. Quem convidou diretamente esse revendedor recebe mais " +
+                percent(plan.inviter_bps) +
+                " sobre a mesma base. O cadastro, por si só, não gera comissão."
+              : "Neste plano anterior, a comissão depende da profundidade da venda na rede."}
           </p>
           <table>
             <thead>
               <tr>
                 <th>Graduação</th>
-                <th>Nível</th>
-                <th>Taxa do nível</th>
-                <th>Soma dos níveis</th>
+                <th>Meta mensal</th>
+                <th>
+                  {plan.inviter_bps === null
+                    ? "Taxa do nível"
+                    : "Comissão do vendedor"}
+                </th>
+                <th>
+                  {plan.inviter_bps === null
+                    ? "Soma dos níveis"
+                    : "Convidou o vendedor"}
+                </th>
               </tr>
             </thead>
             <tbody>
               {commissionTiers(plan).map(({ rate, cumulative }, i) => (
                 <tr key={i}>
                   <td>{grades[i]}</td>
-                  <td>{i + 1}</td>
+                  <td>{money(JSON.parse(plan.goals)[i])}</td>
                   <td>{rate / 100}%</td>
-                  <td>{cumulative / 100}%</td>
+                  <td>{percent(plan.inviter_bps ?? cumulative)}</td>
                 </tr>
               ))}
             </tbody>

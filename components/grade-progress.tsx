@@ -12,6 +12,7 @@ export function GradeProgress({
   const goals: number[] = JSON.parse(plan.goals);
   const tiers = commissionTiers(plan);
   const { level, volume, next } = progress;
+  const direct = plan.inviter_bps !== null;
   const current = grades[level - 1];
   const percent = (bps: number) => (bps / 100).toLocaleString("pt-BR") + "%";
   return (
@@ -20,8 +21,10 @@ export function GradeProgress({
         <div>
           <h2 id="grade-title">Graduação mensal e recompensas</h2>
           <p>
-            <strong>{current}</strong> · {percent(tiers[level - 1].cumulative)}{" "}
-            na soma dos níveis liberados
+            <strong>{current}</strong> ·{" "}
+            {direct
+              ? percent(tiers[level - 1].rate) + " nas suas vendas"
+              : percent(tiers[level - 1].cumulative) + " na soma dos níveis"}
           </p>
         </div>
         <div className="grade-volume">
@@ -43,10 +46,9 @@ export function GradeProgress({
             aria-label={`Progresso para ${grades[level]}`}
           />
           <p>
-            Ao atingir {grades[level]}, a soma passa para{" "}
-            {percent(tiers[level].cumulative)}. Você libera mais{" "}
-            {percent(tiers[level].rate)} sobre as vendas elegíveis do{" "}
-            {level + 1}º nível da rede.
+            {direct
+              ? `Ao atingir ${grades[level]}, sua comissão passa para ${percent(tiers[level].rate)} nas vendas com seu cupom.`
+              : `Ao atingir ${grades[level]}, você libera ${percent(tiers[level].rate)} sobre vendas do ${level + 1}º nível da rede.`}
           </p>
         </div>
       ) : (
@@ -76,15 +78,21 @@ export function GradeProgress({
               <strong>{grades[i]}</strong>
               <span>{goal ? money(goal) : "Sem mínimo"}</span>
               <small>
-                {percent(tiers[i].cumulative)} acumulados nos níveis
-              </small>
-              <small>
-                {percent(tiers[i].rate)} sobre vendas do {i + 1}º nível
+                {percent(tiers[i].rate)}{" "}
+                {direct
+                  ? "nas suas vendas"
+                  : "sobre vendas do " + (i + 1) + "º nível"}
               </small>
             </li>
           );
         })}
       </ol>
+      {plan.inviter_bps !== null && (
+        <p className="inviter-note">
+          Indicação direta: você recebe {percent(plan.inviter_bps)} nas vendas
+          elegíveis dos revendedores que se cadastraram com seu convite.
+        </p>
+      )}
     </section>
   );
 }

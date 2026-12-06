@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -33,8 +34,8 @@ export default function Home() {
             <em>Amplie sua rede.</em>
           </h1>
           <p>
-            Um espaço para acompanhar suas indicações, consultar comissões e
-            gerenciar suas vendas de cosméticos Kalops.
+            Venda com seu cupom, convide revendedores e acompanhe suas comissões
+            em um só lugar.
           </p>
           <div className="actions">
             <Link className="btn light" href="/cadastro">
@@ -50,9 +51,12 @@ export default function Home() {
           </div>
         </div>
         <div className="hero-photo">
-          <img
-            src="/brand/barbearia.jpg"
-            alt="Profissional na barbearia Kalops"
+          <Image
+            fill
+            priority
+            sizes="(max-width:760px) 100vw, 70vw"
+            src="/brand/pomada-editorial.jpg"
+            alt="Pomada Kalops aberta sobre a bancada da barbearia"
           />
         </div>
       </section>

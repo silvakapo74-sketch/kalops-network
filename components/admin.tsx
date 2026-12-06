@@ -1,3 +1,9 @@
+import {
+  sellerRates,
+  qualificationGoals,
+  inviterRate,
+  percent,
+} from "@/lib/policy";
 import { manage } from "@/lib/actions";
 import { rows, unseal, type User } from "@/lib/db";
 import { date, money } from "@/lib/catalog";
@@ -153,24 +159,33 @@ export function Admin({ q }: { q: Query }) {
               {(JSON.parse(v.rates) as number[])
                 .map((r) => r / 100 + "%")
                 .join(" / ")}{" "}
+              ·{" "}
+              {v.inviter_bps === null
+                ? "Plano por profundidade"
+                : "Convite direto " + percent(v.inviter_bps)}{" "}
               · {v.hold} dias
             </span>
           </div>
         ))}
         <details>
           <summary>Programar nova versão</summary>
+          <p>
+            Quem convidou o vendedor recebe {percent(inviterRate)} nas vendas
+            elegíveis dele.
+          </p>
           <form className="fields" action={manage}>
             <input type="hidden" name="task" value="plan" />
             <label>
-              Percentuais por nível, separados por vírgula
+              Comissão própria por graduação, quatro percentuais separados por
+              vírgula
               <input
                 name="rates"
                 defaultValue={
-                  plan
+                  plan && plan.inviter_bps !== null
                     ? JSON.parse(plan.rates)
                         .map((n: number) => n / 100)
                         .join(",")
-                    : ""
+                    : sellerRates.map((n) => n / 100).join(",")
                 }
                 required
               />
@@ -180,11 +195,11 @@ export function Admin({ q }: { q: Query }) {
               <input
                 name="goals"
                 defaultValue={
-                  plan
+                  plan && plan.inviter_bps !== null
                     ? JSON.parse(plan.goals)
                         .map((n: number) => n / 100)
                         .join(",")
-                    : ""
+                    : qualificationGoals.map((n) => n / 100).join(",")
                 }
                 required
               />

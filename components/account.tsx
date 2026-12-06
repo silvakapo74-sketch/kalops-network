@@ -30,8 +30,12 @@ export function Profile({ u, q }: { u: User; q: Query }) {
             <input readOnly value={u.email} />
           </label>
           <label>
-            Cupom de revenda
+            Cupom de compra
             <input readOnly value={u.coupon} />
+          </label>
+          <label>
+            Cupom de indicação
+            <input readOnly value={u.invite_code} />
           </label>
           <Button>Salvar nome</Button>
         </form>

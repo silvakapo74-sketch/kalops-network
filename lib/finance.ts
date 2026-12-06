@@ -47,6 +47,7 @@ export type Plan = {
   rates: string;
   goals: string;
   hold: number;
+  inviter_bps: number | null;
 };
 export const grades = ["Revendedor", "Bronze", "Prata", "Ouro", "Diamante"];
 export function commissionTiers(plan: Plan) {
@@ -159,27 +160,38 @@ function recordPaid(e: Extract<Event, { type: "order.paid" }>) {
     e.buyerEmail.trim().toLowerCase(),
   );
   if (buyer) run("INSERT INTO order_buyers VALUES(?,?)", e.orderId, buyer.id);
-  let u: User | undefined = owner;
   const rates: number[] = JSON.parse(plan.rates);
-  for (let i = 0; u && i < rates.length; i++) {
+  const credit = (beneficiary: User, depth: number, bps: number) => {
     if (
-      u.status === "ativo" &&
-      u.email !== e.buyerEmail.toLowerCase() &&
-      rank(u.id, plan, e.paidAt).level >= i + 1
-    ) {
-      const amount = Math.round((base * rates[i]) / 10000);
-      if (amount)
-        run(
-          "INSERT INTO entries(order_id,user_id,level,bps,value,kind,available,created) VALUES(?,?,?,?,?,'Venda',?,?)",
-          e.orderId,
-          u.id,
-          i + 1,
-          rates[i],
-          amount,
-          e.paidAt + plan.hold * 86400,
-          e.paidAt,
-        );
-    }
+      beneficiary.status !== "ativo" ||
+      beneficiary.email === e.buyerEmail.toLowerCase()
+    )
+      return;
+    const amount = Math.round((base * bps) / 10000);
+    if (amount)
+      run(
+        "INSERT INTO entries(order_id,user_id,level,bps,value,kind,available,created) VALUES(?,?,?,?,?,'Venda',?,?)",
+        e.orderId,
+        beneficiary.id,
+        depth,
+        bps,
+        amount,
+        e.paidAt + plan.hold * 86400,
+        e.paidAt,
+      );
+  };
+  if (plan.inviter_bps !== null) {
+    credit(owner, 1, rates[rank(owner.id, plan, e.paidAt).level - 1]);
+    const inviter =
+      owner.sponsor &&
+      one<User>("SELECT * FROM users WHERE id=?", owner.sponsor);
+    if (inviter) credit(inviter, 2, plan.inviter_bps);
+    return;
+  }
+  // Eventos antigos seguem a política vigente no momento do pagamento.
+  let u: User | undefined = owner;
+  for (let i = 0; u && i < rates.length; i++) {
+    if (rank(u.id, plan, e.paidAt).level >= i + 1) credit(u, i + 1, rates[i]);
     u = u.sponsor
       ? one<User>("SELECT * FROM users WHERE id=?", u.sponsor)
       : undefined;
