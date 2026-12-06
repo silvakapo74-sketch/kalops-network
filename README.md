@@ -58,7 +58,7 @@ Comissões são arredondadas por beneficiário. A devolução estorna proporcion
 
 ## Operação
 
-- Next.js App Router, React, TypeScript, Tailwind CSS, componente de botão no padrão shadcn/ui, Motion e Lucide. Fontes locais DM Sans e Instrument Serif. SQLite via node:sqlite com WAL e transações de escrita. Uma instância Node com volume persistente. Hospedagem com filesystem efêmero requer outra camada de persistência.
+- Next.js App Router, React, TypeScript, Tailwind CSS, componente de botão no padrão shadcn/ui, Motion e Lucide. Tipografia da loja Kalops com Poppins hospedada localmente nos textos e Arial/Helvetica nos títulos. A interface usa preto, branco, off-white e cinzas neutros. SQLite via node:sqlite com WAL e transações de escrita. Uma instância Node com volume persistente. Hospedagem com filesystem efêmero requer outra camada de persistência.
 - `npm test` valida o ciclo financeiro, arredondamento, idempotência, reservas e cenários multinível. `npm run check` verifica os tipos. `npm run build && npm start` gera e executa a versão otimizada.
 - O banco é inicializado na primeira operação de dados. O esquema desta primeira versão está em lib/db.ts. KALOPS_DATA_DIR separa as subpastas sandbox e live. O arquivo private.key protege as chaves Pix e os segredos TOTP com AES-256-GCM. O usuário do serviço precisa manter esse arquivo entre reinícios.
 - Para backup consistente desta versão, interrompa o processo e faça o backup protegido da pasta do modo inteiro (incluindo a chave e os arquivos SQLite auxiliares). Para restaurar, pare a aplicação, restaure a pasta e suas permissões para o mesmo usuário, reinicie e confira o CSV de conciliação e o histórico de saques. Teste restaurações em uma cópia privada.

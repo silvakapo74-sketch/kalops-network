@@ -180,15 +180,15 @@ function Trend({ id, days }: { id: string; days: number }) {
         >
           <defs>
             <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#727955" stopOpacity=".26" />
-              <stop offset="1" stopColor="#727955" stopOpacity=".02" />
+              <stop offset="0" stopColor="var(--chart-ink)" stopOpacity=".26" />
+              <stop offset="1" stopColor="var(--chart-ink)" stopOpacity=".02" />
             </linearGradient>
           </defs>
           {[8, 54, 100].map((y) => (
             <path
               key={y}
               d={`M0 ${y} H600`}
-              stroke="#d8d8cf"
+              stroke="var(--line)"
               strokeDasharray="3 4"
             />
           ))}
@@ -196,7 +196,7 @@ function Trend({ id, days }: { id: string; days: number }) {
           <polyline
             points={line}
             fill="none"
-            stroke="#536047"
+            stroke="var(--chart-ink)"
             vectorEffect="non-scaling-stroke"
             strokeWidth="2.2"
           />
