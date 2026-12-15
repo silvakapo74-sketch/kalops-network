@@ -1,0 +1,114 @@
+/* Visual de Matheus Mongarde (ZapFlow OS), licença MIT.
+   Adaptação para Kalops Network. Consulte LICENSE-Mongarde.txt. */
+.mongarde-panel {
+  --paper:#eeeef1; --surface:#fff; --ink:#16171a; --muted:#5a6069;
+  --soft:#f0f1f3; --line:#dedfe4; --accent:#333740;
+  --night:#151619; --on-dark:#fff; --on-dark-muted:#d3d5dc;
+  --dark-line:#40424a; --chart-ink:#3f434c;
+  --mn-action:#151619; --mn-action-ink:#fff; --mn-sidebar:#f4f4f6;
+  --mn-shadow:0 12px 36px -30px #15172155; --mn-progress:#b74536;
+  --sans:"Plus Jakarta Sans Variable","Inter Variable",Inter,Arial,sans-serif;
+  background:var(--paper); color:var(--ink); font-family:var(--sans);
+  grid-template-columns:235px minmax(0,1fr); gap:18px; padding:14px;
+  color-scheme:light;
+}
+.mongarde-panel[data-theme=dark] {
+  --paper:#18191c; --surface:#24252a; --ink:#f6f6f8; --muted:#b8bbc5;
+  --soft:#2f3138; --line:#3b3d46; --accent:#e4e6ed;
+  --night:#24252a; --on-dark:#f6f6f8; --on-dark-muted:#c4c7d0;
+  --dark-line:#3b3d46; --chart-ink:#e3e5ef;
+  --mn-action:#f6f6f8; --mn-action-ink:#17181c; --mn-sidebar:#222328;
+  --mn-shadow:0 12px 36px -30px #000b; --mn-progress:#ff8876;
+  color-scheme:dark;
+}
+.mongarde-panel .sidebar {
+  top:14px; height:calc(100dvh - 28px); min-height:0; overflow:auto; scrollbar-width:thin;
+  border:1px solid var(--line); border-radius:26px; padding:19px 12px 12px;
+  background:var(--mn-sidebar); color:var(--ink); box-shadow:var(--mn-shadow);
+}
+.mongarde-panel .sidebar .brand { margin:0 12px 28px; min-height:49px; color:var(--ink); }
+.mongarde-panel .sidebar .brand img { filter:invert(1); mix-blend-mode:multiply; }
+.mongarde-panel[data-theme=dark] .sidebar .brand img { filter:none; mix-blend-mode:screen; }
+.mongarde-panel .sidebar .brand small,.mongarde-panel .nav-label { color:var(--muted); }
+.mongarde-panel .sidebar nav a,.mongarde-panel .side-bottom :is(a,button) {
+  color:var(--muted); border-radius:13px; min-height:43px;
+}
+.mongarde-panel .sidebar nav a:hover,.mongarde-panel .side-bottom :is(a,button):hover {
+  background:var(--soft); color:var(--ink);
+}
+.mongarde-panel .sidebar nav a[aria-current] {
+  background:var(--mn-action); color:var(--mn-action-ink); box-shadow:none;
+}
+.mongarde-panel .side-bottom { border-color:var(--line); }
+.mongarde-panel .workspace { width:100%; max-width:1340px; margin-inline:auto; }
+.mongarde-panel .topbar { height:56px; padding-inline:8px; border:0; }
+.mongarde-panel .topbar > div { gap:9px; }
+.mongarde-panel .avatar { background:var(--surface); border:1px solid var(--line); }
+.mongarde-panel .mode { background:var(--surface); border:1px solid var(--line); white-space:nowrap; }
+.mongarde-panel .network-theme {
+  display:flex; gap:2px; align-items:center; padding:3px; border:1px solid var(--line);
+  border-radius:999px; background:var(--surface); box-shadow:var(--mn-shadow);
+}
+.mongarde-panel .network-theme button {
+  display:grid; place-items:center; width:34px; height:34px; color:var(--muted); border-radius:50%;
+}
+.mongarde-panel .network-theme button[aria-pressed=true] { background:var(--mn-action); color:var(--mn-action-ink); }
+.mongarde-panel .network-theme button:hover:not([aria-pressed=true]) { background:var(--soft); }
+.mongarde-panel .content { padding:19px 8px 38px; }
+.mongarde-panel .content h1 { font-weight:450; line-height:1.06; letter-spacing:-.06em; font-size:clamp(36px,4.5vw,62px); }
+.mongarde-panel .content h2 { font-size:clamp(16px,1.5vw,21px); letter-spacing:-.035em; font-weight:650; }
+.mongarde-panel .heading p { max-width:65ch; }
+.mongarde-panel .page-title { min-height:96px; }
+.mongarde-panel .card,.mongarde-panel .balance {
+  background:var(--surface); color:var(--ink); border:1px solid var(--line);
+  border-radius:25px; box-shadow:var(--mn-shadow);
+}
+.mongarde-panel .balance,.mongarde-panel .stat { min-height:151px; padding:18px 21px; gap:12px; }
+.mongarde-panel .balance strong,.mongarde-panel .stat strong,.mongarde-panel .big-money {
+  font-size:clamp(24px,2.65vw,41px); font-weight:520; letter-spacing:-.055em; overflow-wrap:anywhere;
+}
+.mongarde-panel .metric-label { color:var(--muted); }
+.mongarde-panel .metric-label svg,.mongarde-panel .network-section-title svg {
+  width:34px; height:34px; padding:8px; border-radius:50%; color:var(--ink); background:var(--soft); opacity:1; flex:none;
+}
+.mongarde-panel .network-section-title { display:flex; gap:9px; align-items:center; }
+.mongarde-panel .balance a {
+  width:fit-content; padding:7px 12px; border-radius:999px;
+  background:var(--mn-action); color:var(--mn-action-ink); min-height:34px;
+}
+.mongarde-panel :is(.btn,.filter button,.copy) { border-radius:999px; }
+.mongarde-panel .primary,.mongarde-panel .filter button { background:var(--mn-action); color:var(--mn-action-ink); }
+.mongarde-panel .primary:hover,.mongarde-panel .balance a:hover { opacity:.85; }
+.mongarde-panel .outline { background:var(--surface); color:var(--ink); }
+.mongarde-panel .copy { color:var(--ink); }
+.mongarde-panel .coupon-code { border-radius:13px; font-variant-numeric:tabular-nums; }
+.mongarde-panel :is(input,select,textarea) { background:var(--surface); color:var(--ink); border-color:var(--line); border-radius:12px; }
+.mongarde-panel .grade-target progress { height:10px; border-radius:999px; }
+.mongarde-panel .grade-target progress::-webkit-progress-value { background:var(--mn-progress); border-radius:999px; }
+.mongarde-panel .grade-target progress::-moz-progress-bar { background:var(--mn-progress); border-radius:999px; }
+.mongarde-panel .grade-steps li { border-radius:15px; }
+.mongarde-panel .grade-steps li[aria-current] { background:var(--mn-action); color:var(--mn-action-ink); }
+.mongarde-panel .grade-steps li[aria-current] small { color:var(--mn-action-ink); opacity:.8; }
+.mongarde-panel[data-theme=dark] .message:not(.error) { background:#172e28; color:#b4f3d8; }
+.mongarde-panel[data-theme=dark] .message.error { background:#382223; color:#ffd1cf; }
+@media(max-width:1000px) and (min-width:761px) {
+  .mongarde-panel { grid-template-columns:200px minmax(0,1fr); gap:12px; }
+}
+@media(max-width:760px) {
+  .mongarde-panel { padding:9px; }
+  .mongarde-panel .sidebar { top:auto; height:auto; padding:8px 13px; border-radius:20px; overflow:visible; }
+  .mongarde-panel .sidebar .brand { margin:0; min-height:43px; }
+  .mongarde-panel .mobile-toggle { top:8px; right:10px; width:42px; height:42px; display:grid; place-items:center; }
+  .mongarde-panel .topbar { padding-inline:6px; }
+  .mongarde-panel .topbar > span { font-size:10px; }
+  .mongarde-panel .content { padding:12px 4px 30px; }
+  .mongarde-panel .page-title { flex-wrap:wrap; gap:12px; min-height:0; margin-bottom:20px; }
+  .mongarde-panel .balance,.mongarde-panel .stat { min-height:126px; padding:12px; gap:8px; }
+  .mongarde-panel .stat strong { font-size:clamp(19px,5.7vw,28px); }
+  .mongarde-panel .card,.mongarde-panel .balance { border-radius:20px; }
+  .mongarde-panel .metric-label { gap:6px; }
+  .mongarde-panel .metric-label svg { width:29px; height:29px; padding:6px; }
+  .mongarde-panel .card-top,.mongarde-panel .coupon,.mongarde-panel .section { padding:16px; }
+}
+
+.mongarde-panel :is(code,.coupon-code) { font-family:"IBM Plex Mono",monospace; }

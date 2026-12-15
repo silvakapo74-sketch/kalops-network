@@ -14,6 +14,8 @@ import {
   ShieldCheck,
   Check,
   Menu,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
 export function Reveal({ children }: { children: React.ReactNode }) {
@@ -72,6 +74,32 @@ export function AutoRefresh() {
     return () => clearInterval(timer);
   }, [router]);
   return null;
+}
+export function PanelTheme() {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [control, setControl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!control) return;
+    const shell = control.closest<HTMLElement>(".mongarde-panel");
+    if (!shell) return;
+    let stored: string | null = null;
+    try { stored = localStorage.getItem("kalops-network-theme"); } catch {}
+    const next = stored === "dark" || (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches) ? "dark" : "light";
+    shell.dataset.theme = next;
+    setTheme(next);
+  }, [control]);
+  function select(next: "light" | "dark") {
+    const shell = control?.closest<HTMLElement>(".mongarde-panel");
+    if (shell) shell.dataset.theme = next;
+    try { localStorage.setItem("kalops-network-theme", next); } catch {}
+    setTheme(next);
+  }
+  return (
+    <div ref={setControl} className="network-theme" role="group" aria-label="Tema do painel">
+      <button type="button" aria-label="Tema claro" aria-pressed={theme === "light"} onClick={() => select("light")}><Sun size={16} aria-hidden="true" /></button>
+      <button type="button" aria-label="Tema escuro" aria-pressed={theme === "dark"} onClick={() => select("dark")}><Moon size={16} aria-hidden="true" /></button>
+    </div>
+  );
 }
 const items = [
   ["/painel", "Visão geral", LayoutDashboard],

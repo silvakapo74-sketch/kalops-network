@@ -1,10 +1,13 @@
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/ibm-plex-mono/latin-400.css";
 import Link from "next/link";
 import { LogOut, BookOpen } from "lucide-react";
 import { Brand } from "@/components/brand";
-import { Nav, AutoRefresh } from "@/components/client";
+import { Nav, AutoRefresh, PanelTheme } from "@/components/client";
 import { requireUser } from "@/lib/session";
 import { logout } from "@/lib/actions";
 import { sandbox } from "@/lib/db";
+import "./mongarde.css";
 export default async function Portal({
   children,
 }: {
@@ -12,7 +15,7 @@ export default async function Portal({
 }) {
   const u = await requireUser();
   return (
-    <div className="shell">
+    <div className="shell mongarde-panel">
       <a className="skip" href="#conteudo">
         Pular para conteúdo
       </a>
@@ -40,6 +43,7 @@ export default async function Portal({
           </span>
           <div>
             {sandbox && <small className="mode">Ambiente de teste</small>}
+            <PanelTheme />
             <span className="avatar">
               {u.name
                 .split(" ")

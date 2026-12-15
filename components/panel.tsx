@@ -9,6 +9,8 @@ import {
   Clock3,
   CircleDollarSign,
   Package,
+  ChartNoAxesCombined,
+  ListOrdered,
 } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { Copy, Reveal } from "./client";
@@ -382,9 +384,6 @@ export function Overview({ u, q }: { u: User; q: Query }) {
       </div>
       <section className="balance-row">
         <div className="balance">
-          <div className="balance-art" aria-hidden="true">
-            <span>K</span>
-          </div>
           <div className="metric-label">
             <Wallet size={18} /> Saldo disponível
           </div>
@@ -412,14 +411,13 @@ export function Overview({ u, q }: { u: User; q: Query }) {
       <div className="middle-row">
         <section className="card chart-card">
           <div className="card-top">
-            <h2>Comissões</h2>
+            <h2 className="network-section-title"><ChartNoAxesCombined size={19} aria-hidden="true" /> Comissões</h2>
             <Filter days={d} />
           </div>
           <Trend id={u.id} days={d} />
         </section>
         <section className="card coupon">
-          <TicketPercent size={22} />
-          <h2>Cupons da revenda</h2>
+          <h2 className="network-section-title"><TicketPercent size={19} aria-hidden="true" /> Cupons da revenda</h2>
           <p>Cupom de compra · para a barbearia usar no pedido.</p>
           <div className="coupon-code">
             {u.coupon}
@@ -437,7 +435,7 @@ export function Overview({ u, q }: { u: User; q: Query }) {
       </div>
       <section className="card">
         <div className="card-top">
-          <h2>Últimos lançamentos</h2>
+          <h2 className="network-section-title"><ListOrdered size={19} aria-hidden="true" /> Últimos lançamentos</h2>
           <Link className="text-link" href="/painel/extrato">
             Ver extrato <ArrowRight size={14} />
           </Link>
