@@ -160,35 +160,19 @@
   min-height: clamp(575px, 46vw, 816px);
   height: 100%;
   display: flex;
-  align-items: end;
-  padding: 0 0 32px 5%;
+  flex-direction: column;
   min-width: 0;
-}
-.art {
-  position: absolute;
-  inset: 0 -10% 0 -7%;
-  z-index: -1;
-  display: grid;
-  place-items: center;
-  container-type: size;
-}
-.art img {
-  position: absolute;
-  top: 3%;
-  width: min(100cqw, 92cqh);
-  height: auto;
-  mask-image:
-    linear-gradient(90deg, transparent, #000 9% 91%, transparent),
-    linear-gradient(0deg, transparent, #000 12% 96%, transparent);
-  mask-composite: intersect;
+  padding-bottom: 28px;
 }
 .caption {
-  gap: 9px;
+  gap: 8px;
+  padding-left: 5%;
   width: 100%;
   justify-content: end;
 }
 .caption span {
   margin-right: auto;
+  white-space: nowrap;
   color: #c1c0be;
   font: 12px var(--mono);
   gap: 8px;
@@ -198,12 +182,23 @@
   color: white;
   font-weight: 400;
 }
+.caption strong {
+  min-width: 0;
+  white-space: normal;
+  font: inherit;
+}
 .caption i {
   display: inline-block;
   width: clamp(14px, 2.8vw, 54px);
   margin-inline: 6px;
   height: 1px;
   background: #fff5;
+}
+.caption i em {
+  display: block;
+  height: 100%;
+  background: var(--bone);
+  transform-origin: left;
 }
 .caption button {
   width: 44px;
@@ -322,17 +317,6 @@
 .footer img {
   margin-right: auto;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .art img {
-    animation: appear 0.55s ease-out;
-  }
-  @keyframes appear {
-    from {
-      opacity: 0.1;
-      transform: translateY(6px);
-    }
-  }
-}
 @media (max-width: 1050px) {
   .home {
     --pad: 4vw;
@@ -360,11 +344,20 @@
   .actions button {
     font-size: 12px;
   }
-  .gallery {
+  .caption {
     padding-left: 0;
   }
-  .art {
-    inset: 0 -13% 0 -8%;
+}
+@media (min-width: 761px) and (max-width: 960px), (max-width: 430px) {
+  .caption i {
+    position: absolute;
+    width: 100%;
+    left: 0;
+    bottom: 10px;
+    background: #ffffff20;
+  }
+  .caption i em {
+    opacity: 0.6;
   }
 }
 @media (max-width: 760px) {
@@ -432,23 +425,15 @@
   }
   .gallery {
     min-height: 0;
-    height: clamp(330px, 92vw, 500px);
+    height: clamp(324px, 98vw, 500px);
     padding-bottom: 20px;
   }
-  .art {
-    inset: 0 -7% 6%;
-  }
-  .art img {
-    top: 1%;
-    width: min(100cqw, 97cqh);
+  .caption {
+    gap: 6px;
   }
   .caption span {
     font-size: 10px;
     gap: 6px;
-  }
-  .caption button {
-    width: 40px;
-    height: 40px;
   }
   .steps,
   .faq {
@@ -503,8 +488,12 @@
     justify-content: center;
     font-size: 13px;
   }
-  .caption i {
-    display: none;
+  .caption {
+    gap: 4px;
+  }
+  .caption button {
+    width: 40px;
+    height: 40px;
   }
   .caption span {
     font-size: 9px;

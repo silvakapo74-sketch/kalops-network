@@ -1,0 +1,167 @@
+.frame {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  position: relative;
+  margin-inline: -7%;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  mask-image:
+    linear-gradient(transparent, black 3%, black 97%, transparent),
+    linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-composite: intersect;
+}
+.frame:active {
+  cursor: grabbing;
+}
+.masks {
+  position: absolute;
+}
+.stage {
+  position: relative;
+  width: min(94cqw, 98cqh);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.lights,
+.floor,
+.body,
+.glint,
+.lidPlane,
+.lid,
+.lidPrint,
+.product {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.lights {
+  background:
+    radial-gradient(
+      ellipse at 55% 62%,
+      #584c41a6,
+      #25211f77 40%,
+      transparent 69%
+    ),
+    radial-gradient(ellipse at 32% 72%, #94909633, transparent 47%);
+  mask-image: radial-gradient(
+    ellipse 51% 59% at 50% 54%,
+    black 40%,
+    transparent
+  );
+}
+.lights::after,
+.floor::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 850ms ease;
+}
+.lights::after {
+  background:
+    radial-gradient(ellipse at 23% 65%, #98d2cb80, transparent 40%),
+    radial-gradient(
+      ellipse at 61% 65%,
+      #c583d7c4,
+      #541d6559 56%,
+      transparent 72%
+    );
+}
+.floor {
+  top: 75%;
+  height: 35%;
+  left: -7%;
+  width: 114%;
+  background: radial-gradient(
+    ellipse 49% 44%,
+    #b2a79a 2%,
+    #766f685f 53%,
+    transparent
+  );
+  mask-image: radial-gradient(ellipse 50% 44%, black 20%, transparent);
+}
+.floor::after {
+  background: linear-gradient(95deg, #b4e3d4, #deace2 58%, #ab78bd);
+}
+[data-scene="3"] :is(.lights, .floor)::after {
+  opacity: 1;
+}
+.shadow {
+  position: absolute;
+  left: 0;
+  top: 87.5%;
+  width: 100%;
+  height: 10%;
+  background: radial-gradient(
+    ellipse 50% 35%,
+    #060506 5%,
+    #050404b8 30%,
+    transparent 80%
+  );
+  z-index: 1;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .frame[data-loading] :is(.body, .shadow) {
+    animation: prepare 0s 2s backwards;
+  }
+}
+@keyframes prepare {
+  from {
+    visibility: hidden;
+  }
+}
+.product img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+.glint {
+  background: linear-gradient(
+    112deg,
+    transparent 32%,
+    #fff3 43%,
+    #fff9 49%,
+    #fff1 51%,
+    transparent 65%
+  );
+  opacity: 0;
+}
+/* Projeção da superfície circular da tampa fotografada em perspectiva.
+   A estampa gira no plano da tampa e reencontra o recorte da foto em 0°. */
+.lidPlane,
+.lid,
+.lidPrint {
+  transform-origin: 56.1% 30%;
+}
+.lidPlane {
+  transform: rotate(22deg) scaleY(0.52);
+  mask-image: radial-gradient(circle at 56.1% 30%, black 25%, transparent 28%);
+}
+.lidPrint {
+  transform: scaleY(1.9230769) rotate(-22deg);
+}
+@media (max-width: 760px) {
+  .frame {
+    margin-inline: -5%;
+  }
+  .stage {
+    width: min(95cqw, 100cqh);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lights::after,
+  .floor::after {
+    transition: none;
+  }
+}
