@@ -12,7 +12,7 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Abra http://localhost:3000 e clique em **Explorar demonstração**. Cada visita por esse botão cria uma conta de demonstração independente com vendas fictícias. Para testar desde o primeiro acesso, use **Quero ser revendedor**. O cadastro inicia com saldo zero e abre o dashboard. Acesso por senha e código do autenticador está disponível para administradores.
+Abra http://localhost:3000 e clique em **Explorar demonstração**. Cada visita por esse botão cria uma conta independente, com vendas fictícias e oito pessoas distribuídas em cinco níveis. Para testar desde o primeiro acesso, use **Quero ser revendedor**. O cadastro inicia com saldo zero e abre o painel. Acesso por senha e código do autenticador está disponível para administradores.
 
 1. Em **Catálogo**, selecione **Pomada Efeito Seco**, quantidade 1, e confirme a compra de teste. O simulador usa o cupom da conta atual.
 2. No plano inicial do sandbox, R$ 34,00 × 7% geram **R$ 2,38** para o revendedor direto. Confira o pedido no dashboard e o lançamento no extrato. Uma aba já aberta atualiza os dados em até 20 segundos enquanto estiver visível.
@@ -20,6 +20,17 @@ Abra http://localhost:3000 e clique em **Explorar demonstração**. Cada visita 
 4. Para testar a equipe, copie o link em **Minha rede** e cadastre outro revendedor em uma janela privativa.
 5. Para testar a administração, configure um administrador local no mesmo modo e diretório de dados. Em um terminal privado, defina ADMIN_EMAIL e ADMIN_PASSWORD (12 caracteres ou mais) e execute `npm run admin`. Guarde a chave TOTP exibida no seu autenticador e remova a senha do ambiente após o cadastro. Entre em **Acessar painel → Acesso administrativo** e abra **Administração**.
 6. No sandbox, aprove a solicitação e registre o pagamento **simulado** com uma referência fictícia. O CSV de conciliação discrimina o total líquido de comissões e os estornos por pedido.
+
+## Prévia da rede
+
+- **Visão geral** separa comissões do próprio cupom e da rede. Toque no gráfico para consultar um dia ou abra **Valores por dia**. Em **Ver composição**, confira o volume líquido do mês e abra somente os pedidos do seu cupom que entram na graduação. Equipes com uma ou duas pessoas nos níveis elegíveis veem apenas o total no detalhe do volume.
+- **Minha rede** exibe até cinco níveis abaixo do titular. O volume para graduação segue o cálculo existente, que inclui o titular e as quatro primeiras gerações abaixo dele. No plano de demonstração, apenas as vendas elegíveis dos indicados diretos geram a comissão de indicação.
+- **Catálogo** permite baixar a foto disponível e preparar uma mensagem com um cupom KLP. Use **+** para reunir vários itens. O catálogo mantém em memória a edição de cada seleção até sair da página ou recarregá-la. Fechar e reabrir o diálogo preserva o texto. O convite REV fica em **Minha rede**.
+- **Guia de vendas** traz sugestões para apresentar um produto à barbearia, acompanhar o pedido e propor reposição. Em **Minha rede**, abra **Orientar a primeira venda** para ensaiar uma apresentação em dupla.
+- **Administração** separa a situação da conta da atividade de vendas. A busca aceita nomes com ou sem acentos. Use **Ativas sem pedido** para encontrar revendedores ativos sem nenhum pedido próprio. **Sem primeira venda** também pode incluir perfis suspensos e vendas totalmente estornadas. Em **Sem novas vendas**, confira há quanto tempo ocorreu a última venda.
+- **Exportar pedidos** abre a conferência de quantidade e período. Com filtros aplicados, **Lista filtrada** inclui todo o histórico dos revendedores correspondentes em todas as páginas. **Toda a rede** inclui todos os pedidos. A seleção é recalculada ao baixar. A exportação continua restrita ao administrador.
+
+As [referências de venda direta e recomendações de avaliação](docs/referencias-rede.md) registram as fontes e os critérios sugeridos para um futuro piloto.
 
 ## Integração com o checkout
 
@@ -58,7 +69,7 @@ Comissões são arredondadas por beneficiário. A devolução estorna proporcion
 
 ## Operação
 
-- Next.js App Router, React, TypeScript, Tailwind CSS, componente de botão no padrão shadcn/ui, Motion e Lucide. Inter variável hospedada localmente: textos 400, botões e navegação 500, subtítulos 600, títulos principais e indicadores financeiros 700. A interface usa preto, branco, off-white e cinzas neutros. SQLite via node:sqlite com WAL e transações de escrita. Uma instância Node com volume persistente. Hospedagem com filesystem efêmero requer outra camada de persistência.
+- Next.js App Router, React, TypeScript, Tailwind CSS, componente de botão no padrão shadcn/ui, Motion e Lucide. Inter, Plus Jakarta Sans, IBM Plex Mono e Bodoni Moda são servidas localmente. A interface usa preto, marfim, branco e tons de areia, com temas claro e escuro no painel. SQLite via node:sqlite com WAL e transações de escrita. Uma instância Node com volume persistente. Hospedagem com filesystem efêmero requer outra camada de persistência.
 - `npm test` valida o ciclo financeiro, arredondamento, idempotência, reservas e cenários multinível. `npm run check` verifica os tipos. `npm run build && npm start` gera e executa a versão otimizada.
 - O banco é inicializado na primeira operação de dados. O esquema desta primeira versão está em lib/db.ts. KALOPS_DATA_DIR separa as subpastas sandbox e live. O arquivo private.key protege as chaves Pix e os segredos TOTP com AES-256-GCM. O usuário do serviço precisa manter esse arquivo entre reinícios.
 - Para backup consistente desta versão, interrompa o processo e faça o backup protegido da pasta do modo inteiro (incluindo a chave e os arquivos SQLite auxiliares). Para restaurar, pare a aplicação, restaure a pasta e suas permissões para o mesmo usuário, reinicie e confira o CSV de conciliação e o histórico de saques. Teste restaurações em uma cópia privada.
@@ -67,6 +78,8 @@ Comissões são arredondadas por beneficiário. A devolução estorna proporcion
 - A confirmação do pagamento real depende da conferência humana do comprovante. A conciliação com o banco, análise de contas relacionadas, revisão de devoluções atípicas e atendimento ficam com a operação.
 
 ## Marca e catálogo
+
+O logotipo e o K com a calopsita em `public/brand/kalops.svg` e `public/brand/k.svg` preservam os traçados do manual fornecido, páginas 13 e 15. A foto em `ritual.jpg` vem da página 2. As quatro imagens de `public/campanha` vêm do pacote **Kalops-Suspensos-PNG** da marca. Para novas peças, use os originais e mantenha as proporções do símbolo.
 
 O símbolo oval e as imagens editoriais de produto e barbearia foram extraídos do manual **New Brand Kalops Cosméticos**, fornecido pelo responsável, com crédito de design a Adriano Zuconelli. As cinco fotografias de produto são da própria Kalops, em https://revenda.kalopscosmeticos.com.br/products/originals/ (leave.webp, stone.jpg, oleo.jpg, ice.jpg, orion.webp). O catálogo de atacado consultado apresenta Leave-in R$ 19, Stone Hold R$ 25, Óleo para Barba R$ 38, Shampoo Ice Fresh R$ 32 e Orion R$ 25. São valores de referência desta versão, consultados em 06/12/2026. A **Pomada Efeito Seco é um item separado, com preço de atacado confirmado de R$ 34,00**. A ficha aguarda foto oficial identificada desse produto. As imagens e a marca pertencem aos respectivos titulares.
 

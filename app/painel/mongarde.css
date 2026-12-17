@@ -1,0 +1,473 @@
+/* Visual de Matheus Mongarde (ZapFlow OS), licença MIT.
+   Adaptação para Kalops Network. Consulte LICENSE-Mongarde.txt. */
+.mongarde-panel {
+  --paper: #f6f5f2;
+  --surface: #fff;
+  --ink: #191916;
+  --muted: #64645e;
+  --soft: #f2f1ed;
+  --line: #e3e1da;
+  --accent: #393934;
+  --chart-ink: #26251f;
+  --mn-action: #1b1b19;
+  --mn-action-ink: #fff;
+  --mn-shadow: 0 3px 8px -6px #2820111f;
+  --sans: "Plus Jakarta Sans Variable", "Inter Variable", Inter, sans-serif;
+  --heading: var(--sans);
+  --mono: "IBM Plex Mono", monospace;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: var(--sans);
+  grid-template-columns: 226px minmax(0, 1fr);
+  gap: clamp(16px, 2.6vw, 48px);
+  padding: 14px clamp(24px, 3.5vw, 66px) 14px 14px;
+}
+.mongarde-panel[data-theme="dark"] {
+  --paper: #141413;
+  --surface: #20201f;
+  --ink: #faf9f6;
+  --muted: #bcbcb5;
+  --soft: #2d2d2b;
+  --line: #3b3b37;
+  --accent: #e5e4dc;
+  --chart-ink: #edece4;
+  --mn-action: #f7f5ef;
+  --mn-action-ink: #191917;
+  --mn-shadow: 0 6px 16px -16px #0008;
+  color-scheme: dark;
+}
+.mongarde-panel .sidebar {
+  top: 14px;
+  height: calc(100dvh - 28px);
+  min-height: 0;
+  overflow: auto;
+  padding: 26px 14px 18px;
+  border-radius: 22px;
+  background: #141413;
+  color: #faf9f5;
+  scrollbar-width: thin;
+  scrollbar-color: #555 transparent;
+}
+.mongarde-panel[data-theme="dark"] .sidebar {
+  background: #0b0b0a;
+}
+.panel-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: center;
+  gap: 10px;
+  padding: 6px 0 28px;
+}
+.panel-brand img {
+  filter: invert(1);
+}
+.panel-brand span,
+.mongarde-panel .nav-label {
+  font: 10px/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+}
+.panel-brand span {
+  letter-spacing: 0.46em;
+  margin-left: 5px;
+}
+.mongarde-panel .nav-label {
+  color: #a19f98;
+  padding: 24px 14px 15px;
+  border-top: 1px solid #ffffff1f;
+}
+.mongarde-panel .sidebar nav {
+  gap: 5px;
+}
+.mongarde-panel .sidebar nav a,
+.mongarde-panel .side-bottom :is(a, button) {
+  color: #c8c7bf;
+  font-size: 13px;
+  border-radius: 12px;
+  min-height: 46px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.mongarde-panel .sidebar nav a:hover,
+.mongarde-panel .side-bottom :is(a, button):hover {
+  background: #ffffff12;
+  color: #fff;
+}
+.mongarde-panel .sidebar nav a[aria-current] {
+  background: #f4f1ea;
+  color: #141413;
+  font-weight: 650;
+  box-shadow: none;
+}
+.mongarde-panel .side-bottom {
+  border-color: #ffffff1f;
+}
+.mongarde-panel .side-bottom :is(a, button) {
+  font-size: 12px;
+}
+.mongarde-panel .workspace {
+  width: 100%;
+  max-width: 1390px;
+  margin-inline: auto;
+}
+.mongarde-panel .topbar {
+  height: 60px;
+  padding: 0;
+  border: 0;
+}
+.panel-date {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+}
+.panel-date span::first-letter {
+  text-transform: uppercase;
+}
+.mongarde-panel .topbar > div {
+  gap: 12px;
+}
+.mongarde-panel .avatar {
+  background: var(--ink);
+  color: var(--paper);
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+}
+.mongarde-panel .mode {
+  color: var(--muted);
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+.mongarde-panel .mode::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #aa8144;
+}
+.network-theme {
+  display: flex;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 99px;
+}
+.network-theme button {
+  width: 34px;
+  height: 33px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--muted);
+}
+.network-theme button[aria-pressed="true"] {
+  color: var(--mn-action-ink);
+  background: var(--mn-action);
+}
+.network-theme button:not([aria-pressed="true"]):hover {
+  background: var(--soft);
+}
+.mongarde-panel .content {
+  padding: 20px 0 38px;
+}
+.mongarde-panel .content h1 {
+  font-weight: 550;
+  line-height: 1.14;
+  letter-spacing: -0.058em;
+  font-size: clamp(32px, 3.2vw, 54px);
+  overflow-wrap: anywhere;
+}
+.mongarde-panel .content h2 {
+  font-size: clamp(17px, 1.4vw, 21px);
+  line-height: 1.3;
+  letter-spacing: -0.035em;
+  font-weight: 650;
+}
+.mongarde-panel .heading p {
+  max-width: 65ch;
+}
+.mongarde-panel .card {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: var(--mn-shadow);
+}
+.mongarde-panel .big-money {
+  font-size: clamp(24px, 2.6vw, 41px);
+  font-weight: 550;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.mongarde-panel .metric-label {
+  color: var(--muted);
+}
+.mongarde-panel :is(.btn, .filter button, .copy) {
+  border-radius: 999px;
+}
+.mongarde-panel .primary,
+.mongarde-panel .filter button {
+  background: var(--mn-action);
+  color: var(--mn-action-ink);
+}
+.mongarde-panel .primary:hover {
+  opacity: 0.85;
+}
+.mongarde-panel .outline {
+  background: var(--surface);
+  color: var(--ink);
+}
+.mongarde-panel .copy {
+  color: var(--ink);
+  min-height: 38px;
+}
+.mongarde-panel :is(input, select, textarea) {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--line);
+  border-radius: 10px;
+}
+.mongarde-panel .filter :is(select, button) {
+  padding-inline: 13px;
+  min-height: 40px;
+  font-size: 13px;
+}
+.mongarde-panel code {
+  font-family: var(--mono);
+}
+.mongarde-panel .card:has(.scroller) {
+  overflow: hidden;
+}
+.mongarde-panel .fields :is(input, select),
+.mongarde-panel .inline :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.mongarde-panel .fields label,
+.mongarde-panel .inline label {
+  min-width: 0;
+}
+.mongarde-panel .skip {
+  color: #111;
+  position: fixed;
+  z-index: 11;
+  border-radius: 10px;
+  outline-color: #111;
+}
+.mongarde-panel[data-theme="dark"] .message:not(.error) {
+  background: #172e28;
+  color: #b4f3d8;
+}
+.mongarde-panel[data-theme="dark"] .message.error {
+  background: #382223;
+  color: #ffd1cf;
+}
+@media (max-width: 1060px) and (min-width: 761px) {
+  .mongarde-panel {
+    grid-template-columns: 185px minmax(0, 1fr);
+    gap: 15px;
+    padding: 10px 15px 10px 10px;
+  }
+  .mongarde-panel .sidebar {
+    padding-inline: 8px;
+  }
+  .mongarde-panel .nav-label {
+    letter-spacing: 0.05em;
+  }
+}
+@media (max-width: 760px) {
+  .mongarde-panel {
+    padding: 8px;
+  }
+  .mongarde-panel .sidebar {
+    position: sticky;
+    z-index: 10;
+    top: 6px;
+    height: auto;
+    padding: 0 14px;
+    border-radius: 16px;
+    max-height: calc(100dvh - 12px);
+  }
+  .mongarde-panel .panel-brand {
+    height: 62px;
+    padding: 0;
+    flex-direction: row;
+    width: fit-content;
+    gap: 12px;
+  }
+  .mongarde-panel .panel-brand img {
+    width: 89px;
+    height: auto;
+  }
+  .panel-brand span {
+    border-left: 1px solid #fff5;
+    padding: 4px 0 4px 13px;
+    margin: 0;
+    font-size: 9px;
+    letter-spacing: 0.19em;
+  }
+  .mongarde-panel .mobile-toggle {
+    top: 9px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .mongarde-panel .sidebar nav.opened {
+    padding: 6px 0 12px;
+  }
+  .mongarde-panel .side-bottom {
+    padding: 8px 0;
+    flex-wrap: wrap;
+  }
+  .mongarde-panel .side-bottom :is(a, button) {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .mongarde-panel .topbar {
+    height: 58px;
+    padding-inline: 7px;
+  }
+  .mongarde-panel .topbar > div {
+    width: 100%;
+    gap: 9px;
+  }
+  .panel-date {
+    display: none;
+  }
+  .mongarde-panel .mode {
+    padding: 0;
+    margin-right: auto;
+    font-size: 11px;
+  }
+  .mongarde-panel .network-theme {
+    margin-left: auto;
+  }
+  .mongarde-panel .avatar {
+    width: 36px;
+    height: 36px;
+  }
+  .mongarde-panel .content {
+    padding: 6px 6px 26px;
+  }
+  .mongarde-panel .page-title {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .mongarde-panel .card-top,
+  .mongarde-panel .section {
+    padding: 16px;
+  }
+  .mongarde-panel .content :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  /* Reserve espaço para o menu fixo ao navegar por âncoras e por teclado. */
+  html:has(.mongarde-panel) {
+    scroll-padding-top: 82px;
+  }
+  .mongarde-panel .filter {
+    flex-wrap: wrap;
+  }
+  .mongarde-panel :is(.btn, .copy) {
+    min-height: 44px;
+  }
+}
+.order-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.order-period a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.order-card {
+  margin: 0;
+  border-top: 1px solid var(--line);
+  padding-block: 13px;
+}
+.order-card:first-of-type {
+  margin-top: 20px;
+}
+.order-card:last-of-type {
+  padding-bottom: 0;
+}
+.order-card summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 13px;
+  align-items: center;
+  color: var(--ink);
+}
+.order-card summary::-webkit-details-marker {
+  display: none;
+}
+.order-card summary > svg {
+  color: var(--muted);
+  transition: transform 0.2s;
+}
+.order-card[open] summary > svg {
+  transform: rotate(180deg);
+}
+.order-card b {
+  display: block;
+  line-height: 1.35;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.order-card small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+}
+.order-card strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+.order-card > small {
+  margin: 14px 0 8px;
+}
+@media (max-width: 600px) {
+  .order-card summary {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .order-card small {
+    font-size: 11px;
+  }
+  .order-card .ledger-thumb {
+    width: 32px;
+    height: 40px;
+  }
+}
+.mongarde-panel :where(a, button, summary):focus-visible {
+  outline-color: var(--ink);
+}
+.mongarde-panel .sidebar :focus-visible {
+  outline-color: white;
+}
+.mongarde-panel .content :is(input:not([type="range"]), select, textarea) {
+  border-color: #898981;
+}
+.mongarde-panel[data-theme="dark"]
+  .content
+  :is(input:not([type="range"]), select, textarea) {
+  border-color: #86867f;
+}

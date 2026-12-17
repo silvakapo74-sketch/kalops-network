@@ -4,23 +4,28 @@ import { orderCode } from "@/lib/order-code";
 import {
   ArrowUpRight,
   ArrowRight,
-  TicketPercent,
+  ShoppingBag,
   Wallet,
-  Clock3,
-  CircleDollarSign,
+  UsersRound,
   Package,
+  ChartNoAxesCombined,
 } from "lucide-react";
 import { randomUUID } from "node:crypto";
 import { Copy, Reveal } from "./client";
+import { CommissionChart } from "./commission-chart";
+import s from "./overview.module.css";
 import { GradeProgress } from "./grade-progress";
+import { MonthlyVolume } from "./monthly-volume";
+import { volumeBreakdown } from "@/lib/monthly-sales";
 import { EntryRow } from "./entry-row";
 import { Button } from "./ui/button";
-import { type User, rows, now, sandbox } from "@/lib/db";
-import { date, money, products, store } from "@/lib/catalog";
-import { wallet, planAt, rank, team } from "@/lib/finance";
-import { simulate, withdraw } from "@/lib/actions";
+import { type User, rows, now } from "@/lib/db";
+import { date, money, products } from "@/lib/catalog";
+import { wallet, planAt, rank, team, volume } from "@/lib/finance";
+import { withdraw } from "@/lib/actions";
 
 export type Query = {
+  periodo?: string;
   ok?: string;
   erro?: string;
   dias?: string;
@@ -57,18 +62,24 @@ type Entry = {
   base: number;
   plan: number;
 };
+// O gráfico e o extrato usam os mesmos dias de calendário de São Paulo.
+function windowStart(days: number) {
+  return (Math.floor((now() - 10800) / 86400) - days + 1) * 86400 + 10800;
+}
 function ledger(user: string, days: number, limit: number, offset = 0) {
+  const start = windowStart(days);
   return rows<Entry>(
-    `SELECT e.*,o.base,o.plan,o.items,n.seq,p.inviter_bps FROM entries e JOIN orders o ON o.id=e.order_id JOIN order_numbers n ON n.order_id=o.id JOIN plans p ON p.id=o.plan WHERE e.user_id=? AND e.created>=? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
+    `SELECT e.*,o.base,o.plan,o.items,n.seq,p.inviter_bps FROM entries e JOIN orders o ON o.id=e.order_id JOIN order_numbers n ON n.order_id=o.id JOIN plans p ON p.id=o.plan WHERE e.user_id=? AND e.created>=? AND e.created<? ORDER BY e.created DESC,e.id DESC LIMIT ? OFFSET ?`,
     user,
-    now() - days * 86400,
+    start,
+    start + days * 86400,
     limit,
     offset,
   );
 }
 type OrderItem = { sku: string; quantity: number; netCents: number };
 
-function ProductThumb({ sku }: { sku: string }) {
+export function ProductThumb({ sku }: { sku: string }) {
   const photo = products.find((p) => p.id === sku)?.photo;
   return (
     <span className="ledger-thumb" aria-hidden="true">
@@ -227,6 +238,11 @@ export function Entries({
                 columns={full ? 7 : 4}
                 details={
                   <>
+                    {!full && (
+                      <div className={s.compactDate}>
+                        {date(e.created)} · {origin}
+                      </div>
+                    )}
                     {full && (
                       <div className="mobile-ledger-meta">
                         <span>
@@ -285,165 +301,148 @@ function Filter({ days }: { days: number }) {
   );
 }
 function Trend({ id, days }: { id: string; days: number }) {
-  const today = Math.floor((now() - 10800) / 86400),
-    start = (today - days + 1) * 86400 + 10800;
-  const data = rows<{ day: number; v: number }>(
-    "SELECT CAST((created-10800)/86400 AS INTEGER) day,sum(value) v FROM entries WHERE user_id=? AND created>=? GROUP BY day",
+  const start = windowStart(days),
+    first = (start - 10800) / 86400;
+  const data = rows<{ day: number; v: number; personal: number }>(
+    `SELECT CAST((created-10800)/86400 AS INTEGER) day, sum(value) v,
+       sum(CASE WHEN level=1 THEN value ELSE 0 END) personal
+     FROM entries WHERE user_id=? AND created>=? AND created<? GROUP BY day`,
     id,
     start,
+    start + days * 86400,
   );
   const values = Array.from(
     { length: days },
-    (_, i) => data.find((d) => d.day === today - days + 1 + i)?.v || 0,
+    (_, i) => data.find((d) => d.day === first + i)?.v || 0,
   );
-  const ceiling = Math.max(...values, 100),
-    floor = Math.min(...values, 0),
-    range = ceiling - floor;
-  const points = values.map((v, i) => [
-    (i * 600) / (days - 1),
-    100 - ((v - floor) * 92) / range,
-  ]);
-  const line = points
-    .map(([x, y]) => x.toFixed(2) + "," + y.toFixed(2))
-    .join(" ");
+  const personal = data.reduce((sum, item) => sum + item.personal, 0);
   return (
-    <div className="chart">
-      <div className="chart-total">
-        {money(values.reduce((a, b) => a + b, 0))} <small>no período</small>
-      </div>
-      <div className="plot">
-        <div className="axis">
-          <span>{money(ceiling)}</span>
-          <span>{money(floor)}</span>
-        </div>
-        <svg
-          viewBox="0 0 600 110"
-          preserveAspectRatio="none"
-          role="img"
-          aria-label="Evolução diária da comissão líquida em reais"
-        >
-          <defs>
-            <linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--chart-ink)" stopOpacity=".26" />
-              <stop offset="1" stopColor="var(--chart-ink)" stopOpacity=".02" />
-            </linearGradient>
-          </defs>
-          {[8, 54, 100].map((y) => (
-            <path
-              key={y}
-              d={`M0 ${y} H600`}
-              stroke="var(--line)"
-              strokeDasharray="3 4"
-            />
-          ))}
-          <polygon points={`0,106 ${line} 600,106`} fill="url(#fill)" />
-          <polyline
-            points={line}
-            fill="none"
-            stroke="var(--chart-ink)"
-            vectorEffect="non-scaling-stroke"
-            strokeWidth="2.2"
-          />
-        </svg>
-      </div>
-      <div className="dates">
-        <span>{date(start)}</span>
-        <span>{date(now())}</span>
-      </div>
-      <details className="sr-data">
-        <summary>Valores por dia</summary>
-        <ul>
-          {values.map((v, i) => (
-            <li key={i}>
-              {date(start + i * 86400)} · {money(v)}
-            </li>
-          ))}
-        </ul>
-      </details>
-    </div>
+    <CommissionChart
+      key={`${start}-${days}`}
+      values={values}
+      personal={personal}
+      start={start}
+    />
   );
 }
+
 export function Overview({ u, q }: { u: User; q: Query }) {
-  const w = wallet(u.id),
-    plan = planAt(),
-    r = plan ? rank(u.id, plan) : null,
+  const time = now(),
+    w = wallet(u.id),
+    plan = planAt(time),
+    r = plan ? rank(u.id, plan, time) : null,
+    total = r?.volume ?? volume(u.id, time),
     d = period(q);
+  const members = team(u.id);
+  const direct = members.filter((m) => m.depth === 1).length;
+
   return (
     <Reveal>
       <Notice q={q} />
-      <div className="page-title">
-        <Title
-          title="Visão geral"
-          sub={`Olá, ${u.name.split(" ")[0]}. Acompanhe o desempenho da sua revenda.`}
-        />
-        <Link className="btn outline" href="/painel/catalogo">
-          Ver catálogo <ArrowUpRight size={15} />
+      <div className={s.greeting}>
+        <h1>Olá, {u.name.split(" ")[0]}.</h1>
+        <Link className="btn primary" href="/painel/catalogo">
+          <ShoppingBag size={16} /> Ver catálogo
         </Link>
       </div>
-      <section className="balance-row">
-        <div className="balance">
-          <div className="balance-art" aria-hidden="true">
-            <span>K</span>
+      <div className={s.overview}>
+        <section className={s.wallet}>
+          <div className={s.eyebrow}>
+            <Wallet size={17} /> Saldo disponível
           </div>
-          <div className="metric-label">
-            <Wallet size={18} /> Saldo disponível
-          </div>
-          <strong>{money(w.available)}</strong>
+          <strong className={s.number}>{money(w.available)}</strong>
           <Link href="/painel/saques">
             Solicitar saque <ArrowUpRight size={16} />
           </Link>
-        </div>
-        <div className="card stat">
-          <div className="metric-label">
-            <Clock3 size={18} /> A liberar
+          <div className={s.extra}>
+            <span>
+              A liberar <b>{money(w.pending)}</b>
+            </span>
+            <span>
+              Total recebido <b>{money(w.paid)}</b>
+            </span>
           </div>
-          <strong>{money(w.pending)}</strong>
-          <small>Comissões em retenção</small>
-        </div>
-        <div className="card stat">
-          <div className="metric-label">
-            <CircleDollarSign size={18} /> Total recebido
-          </div>
-          <strong>{money(w.paid)}</strong>
-          <small>Saques pagos por Pix</small>
-        </div>
-      </section>
-      {plan && r && <GradeProgress plan={plan} progress={r} />}
-      <div className="middle-row">
-        <section className="card chart-card">
-          <div className="card-top">
-            <h2>Comissões</h2>
-            <Filter days={d} />
-          </div>
-          <Trend id={u.id} days={d} />
         </section>
-        <section className="card coupon">
-          <TicketPercent size={22} />
-          <h2>Cupons da revenda</h2>
-          <p>Cupom de compra · para a barbearia usar no pedido.</p>
-          <div className="coupon-code">
-            {u.coupon}
-            <Copy text={u.coupon} />
+        <section className={`card ${s.stat}`}>
+          <div className={s.eyebrow}>
+            <ChartNoAxesCombined size={18} /> Volume mensal
           </div>
-          <p>Cupom de indicação · para outro revendedor se cadastrar.</p>
-          <div className="coupon-code">
-            {u.invite_code}
-            <Copy text={u.invite_code} />
+          <strong className={s.number}>{money(total)}</strong>
+          <p>Vendas líquidas para graduação</p>
+          <MonthlyVolume
+            time={time}
+            total={total}
+            breakdown={volumeBreakdown(u.id, time, total, members)}
+          />
+        </section>
+        <section className={`card ${s.stat}`}>
+          <div className={s.eyebrow}>
+            <UsersRound size={18} /> Minha rede
           </div>
-          <Link className="text-link" href="/painel/rede">
-            Minha rede <ArrowRight size={14} />
+          <strong className={s.number}>
+            {members.length}{" "}
+            <small>{members.length === 1 ? "pessoa" : "pessoas"}</small>
+          </strong>
+          <p>
+            {direct === 1
+              ? "1 indicação direta"
+              : direct + " indicações diretas"}
+          </p>
+          <Link href="/painel/rede">
+            {members.length ? "Ver equipe" : "Convidar"}{" "}
+            <ArrowRight size={15} />
           </Link>
         </section>
       </div>
-      <section className="card">
-        <div className="card-top">
-          <h2>Últimos lançamentos</h2>
-          <Link className="text-link" href="/painel/extrato">
-            Ver extrato <ArrowRight size={14} />
+      <div className={s.grid}>
+        <section className={`card ${s.chart}`}>
+          <div className={s.between}>
+            <h2>Comissões líquidas</h2>
+            <nav aria-label="Período das comissões">
+              {[7, 30, 90].map((n) => (
+                <Link
+                  key={n}
+                  href={`/painel?dias=${n}`}
+                  scroll={false}
+                  aria-current={d === n ? "page" : undefined}
+                  aria-label={`${n}d · Últimos ${n} dias`}
+                >
+                  {n}d
+                </Link>
+              ))}
+            </nav>
+          </div>
+          <Trend id={u.id} days={d} />
+        </section>
+        {plan && r && <GradeProgress plan={plan} progress={r} />}
+      </div>
+      <div className={s.grid}>
+        <section className={`card ${s.latest}`}>
+          <div className="card-top">
+            <h2>Últimos lançamentos</h2>
+            <Link className="text-link" href={`/painel/extrato?dias=${d}`}>
+              Ver extrato <ArrowRight size={14} />
+            </Link>
+          </div>
+          <Entries data={ledger(u.id, d, 5)} />
+        </section>
+        <section className={`card ${s.codes}`}>
+          <h2>Meus cupons</h2>
+          <p>Para o cliente comprar</p>
+          <div>
+            <code>{u.coupon}</code>
+            <Copy text={u.coupon} label="Copiar cupom" />
+          </div>
+          <p>Para o revendedor se cadastrar</p>
+          <div>
+            <code>{u.invite_code}</code>
+            <Copy text={u.invite_code} label="Copiar código" />
+          </div>
+          <Link href="/painel/rede#convite">
+            Compartilhar convite <ArrowUpRight size={15} />
           </Link>
-        </div>
-        <Entries data={ledger(u.id, d, 5)} />
-      </section>
+        </section>
+      </div>
     </Reveal>
   );
 }
@@ -470,152 +469,6 @@ export function Statement({ u, q }: { u: User; q: Query }) {
           )}
         </div>
       </section>
-    </>
-  );
-}
-export function Network({ u, q }: { u: User; q: Query }) {
-  const all = team(u.id),
-    level = Number(q.nivel) || 0,
-    p = Math.max(1, parseInt(q.p || "1") || 1),
-    list = all.filter(
-      (v) =>
-        (!level || v.depth === level) &&
-        v.name
-          .split(" ")[0]
-          .toLowerCase()
-          .includes((q.q || "").toLowerCase()),
-    ),
-    url = "/cadastro?convite=" + u.invite_code;
-  return (
-    <>
-      <Title
-        title="Minha rede"
-        sub="Convide revendedores e acompanhe sua equipe em até cinco níveis."
-      />
-      <section className="card section">
-        <h2>Link de indicação</h2>
-        <div className="inline">
-          <code>{url}</code>
-          <Copy text={url} label="Copiar link" />
-        </div>
-      </section>
-      <section className="card section">
-        <div className="card-top">
-          <h2>Equipe · {all.length}</h2>
-          <form className="filter">
-            <input
-              aria-label="Buscar por primeiro nome"
-              name="q"
-              placeholder="Buscar nome"
-              defaultValue={q.q}
-            />
-            <select name="nivel" aria-label="Nível" defaultValue={level}>
-              <option value="0">Todos os níveis</option>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n}º nível
-                </option>
-              ))}
-            </select>
-            <button>Filtrar</button>
-          </form>
-        </div>
-        {list.slice((p - 1) * 25, p * 25).map((v) => (
-          <div className="list-row" key={v.id}>
-            <b>{v.name.split(" ")[0]}</b>
-            <span>
-              {v.depth}º nível · {v.status}
-            </span>
-          </div>
-        ))}
-        {!list.length && <p className="empty">Nenhum revendedor encontrado.</p>}
-        <div className="pager">
-          {[p - 1, p + 1]
-            .filter((n) => n >= 1 && (n - 1) * 25 < list.length)
-            .map((n) => (
-              <Link
-                key={n}
-                href={`?q=${encodeURIComponent(q.q || "")}&nivel=${level}&p=${n}`}
-              >
-                Página {n}
-              </Link>
-            ))}
-        </div>
-      </section>
-    </>
-  );
-}
-export function Catalog({ q }: { q: Query }) {
-  return (
-    <>
-      <Notice q={q} />
-      <Title
-        title="Catálogo de atacado"
-        sub="Produtos Kalops para sua revenda."
-      />
-      <div className="product-grid">
-        {products.map((p) => (
-          <article key={p.id} className="card product">
-            {p.photo ? (
-              <img src={"/produtos/" + p.photo} alt={p.name} />
-            ) : (
-              <div className="no-photo">
-                <Package size={29} />
-                <span>Foto em breve</span>
-              </div>
-            )}
-            <div>
-              <small>{p.category}</small>
-              <h2>{p.name}</h2>
-              <b>{money(p.price)}</b>
-              {p.path && (
-                <a
-                  className="text-link"
-                  href={store + p.path}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  Ver na loja <ArrowUpRight size={14} />
-                </a>
-              )}
-            </div>
-          </article>
-        ))}
-      </div>
-      {sandbox && (
-        <section className="card section">
-          <h2>Simular venda com meu cupom</h2>
-          <p>
-            Este pedido de teste usa o preço do catálogo e aparece no seu
-            dashboard.
-          </p>
-          <form action={simulate} className="inline">
-            <input type="hidden" name="nonce" value={randomUUID()} />
-            <label>
-              Produto
-              <select name="sku">
-                {products.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Quantidade
-              <input
-                name="quantity"
-                type="number"
-                min="1"
-                max="500"
-                required
-                defaultValue="1"
-              />
-            </label>
-            <Button>Confirmar compra de teste</Button>
-          </form>
-        </section>
-      )}
     </>
   );
 }

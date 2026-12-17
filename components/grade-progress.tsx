@@ -1,6 +1,8 @@
-import { Award, Check, LockKeyhole } from "lucide-react";
+import { Check } from "lucide-react";
 import { money } from "@/lib/catalog";
 import { commissionTiers, grades, type Plan, type rank } from "@/lib/finance";
+import { percent } from "@/lib/policy";
+import s from "./overview.module.css";
 
 export function GradeProgress({
   plan,
@@ -13,32 +15,30 @@ export function GradeProgress({
   const tiers = commissionTiers(plan);
   const { level, volume, next } = progress;
   const direct = plan.inviter_bps !== null;
-  const current = grades[level - 1];
-  const percent = (bps: number) => (bps / 100).toLocaleString("pt-BR") + "%";
+  const current = tiers[level - 1];
   return (
-    <section className="card grade-progress" aria-labelledby="grade-title">
-      <header className="grade-header">
+    <section className={`card ${s.grade}`} aria-labelledby="grade-title">
+      <h2 id="grade-title">Graduação mensal</h2>
+      <div className={s.rank}>
+        <div className={s.medal}>
+          <img src="/brand/k.svg" alt="" width="30" height="27" />
+        </div>
         <div>
-          <h2 id="grade-title">Graduação mensal e recompensas</h2>
+          <strong>{grades[level - 1]}</strong>
           <p>
-            <strong>{current}</strong> ·{" "}
             {direct
-              ? percent(tiers[level - 1].rate) + " nas suas vendas"
-              : percent(tiers[level - 1].cumulative) + " na soma dos níveis"}
+              ? percent(current.rate) + " nas suas vendas"
+              : percent(current.cumulative) + " na soma dos níveis"}
           </p>
         </div>
-        <div className="grade-volume">
-          <small>Vendas líquidas da equipe no mês</small>
-          <strong>{money(volume)}</strong>
-        </div>
-      </header>
+      </div>
       {next !== undefined ? (
-        <div className="grade-target">
+        <div className={s.next}>
           <div>
-            <strong>
-              Faltam {money(next - volume)} neste mês para {grades[level]}
-            </strong>
-            <span>Meta mensal: {money(next)}</span>
+            <span>
+              Rumo a <b>{grades[level]}</b>
+            </span>
+            <b>{Math.floor((volume / next) * 100)}%</b>
           </div>
           <progress
             value={volume}
@@ -46,53 +46,49 @@ export function GradeProgress({
             aria-label={`Progresso para ${grades[level]}`}
           />
           <p>
-            {direct
-              ? `Ao atingir ${grades[level]}, sua comissão passa para ${percent(tiers[level].rate)} nas vendas com seu cupom.`
-              : `Ao atingir ${grades[level]}, você libera ${percent(tiers[level].rate)} sobre vendas do ${level + 1}º nível da rede.`}
+            Faltam <b>{money(next - volume)}</b> para a meta de {money(next)}.
           </p>
+          {direct && (
+            <p>
+              Ao atingir {grades[level]}, sua taxa sobre vendas próprias passa a{" "}
+              <b>{percent(tiers[level].rate)}</b>.
+            </p>
+          )}
         </div>
       ) : (
-        <p className="grade-complete">
-          <Award size={18} /> Você atingiu a graduação máxima deste plano.
-        </p>
+        <p>Você atingiu a graduação máxima do plano.</p>
       )}
-      <ol className="grade-steps" aria-label="Etapas da graduação">
-        {goals.map((goal, i) => {
-          const active = i + 1 === level;
-          const reached = i + 1 < level;
-          const Icon = active ? Award : reached ? Check : LockKeyhole;
-          return (
-            <li key={grades[i]} aria-current={active ? "step" : undefined}>
-              <div className="grade-step-label">
-                <Icon size={15} />
-                <small>
-                  {active
-                    ? "Atual"
-                    : reached
-                      ? "Atingida"
-                      : i === level
-                        ? "Próxima meta"
-                        : "Bloqueada"}
-                </small>
-              </div>
-              <strong>{grades[i]}</strong>
-              <span>{goal ? money(goal) : "Sem mínimo"}</span>
-              <small>
-                {percent(tiers[i].rate)}{" "}
-                {direct
-                  ? "nas suas vendas"
-                  : "sobre vendas do " + (i + 1) + "º nível"}
-              </small>
+      <details className={s.disclosure}>
+        <summary>Metas e taxas</summary>
+        <p>
+          Volume líquido do mês em São Paulo, incluindo seu cupom e até quatro
+          níveis de indicados.
+        </p>
+        <ol>
+          {goals.map((goal, i) => (
+            <li
+              key={grades[i]}
+              aria-current={i + 1 === level ? "step" : undefined}
+            >
+              <span>
+                {i + 1 <= level && <Check size={14} aria-hidden="true" />}
+                {grades[i]}
+              </span>
+              {goal ? money(goal) : "Sem mínimo"}
+              <b>
+                {percent(tiers[i].rate)}
+                {!direct && " · " + (i + 1) + "º nível"}
+              </b>
             </li>
-          );
-        })}
-      </ol>
-      {plan.inviter_bps !== null && (
-        <p className="inviter-note">
-          Indicação direta: você recebe {percent(plan.inviter_bps)} nas vendas
-          elegíveis dos revendedores que se cadastraram com seu convite.
-        </p>
-      )}
+          ))}
+        </ol>
+        {plan.inviter_bps !== null && (
+          <p>
+            Você recebe {percent(plan.inviter_bps)} nas vendas elegíveis de quem
+            você convidou diretamente. O cadastro por si só não gera comissão.
+          </p>
+        )}
+      </details>
     </section>
   );
 }

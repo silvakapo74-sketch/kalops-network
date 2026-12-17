@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   UserRound,
+  BookOpenText,
   ClipboardList,
   LayoutDashboard,
   Layers3,
@@ -14,6 +15,8 @@ import {
   ShieldCheck,
   Check,
   Menu,
+  Sun,
+  Moon,
   X,
 } from "lucide-react";
 export function Reveal({ children }: { children: React.ReactNode }) {
@@ -27,8 +30,14 @@ export function Copy({
   label?: string;
 }) {
   const [status, set] = useState("");
+  useEffect(() => {
+    if (!status) return;
+    const timer = setTimeout(() => set(""), 3000);
+    return () => clearTimeout(timer);
+  }, [status]);
   return (
     <button
+      type="button"
       className="copy"
       aria-label={label}
       onClick={async () => {
@@ -73,30 +82,112 @@ export function AutoRefresh() {
   }, [router]);
   return null;
 }
+export function PanelTheme() {
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+  const [control, setControl] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!control) return;
+    const shell = control.closest<HTMLElement>(".mongarde-panel");
+    if (!shell) return;
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem("kalops-network-theme");
+    } catch {}
+    const next =
+      stored === "dark" ||
+      (stored !== "light" && matchMedia("(prefers-color-scheme: dark)").matches)
+        ? "dark"
+        : "light";
+    shell.dataset.theme = next;
+    setTheme(next);
+  }, [control]);
+  function select(next: "light" | "dark") {
+    const shell = control?.closest<HTMLElement>(".mongarde-panel");
+    if (shell) shell.dataset.theme = next;
+    try {
+      localStorage.setItem("kalops-network-theme", next);
+    } catch {}
+    setTheme(next);
+  }
+  return (
+    <div
+      ref={setControl}
+      className="network-theme"
+      role="group"
+      aria-label="Tema do painel"
+    >
+      <button
+        type="button"
+        aria-label="Tema claro"
+        aria-pressed={theme === "light"}
+        onClick={() => select("light")}
+      >
+        <Sun size={16} aria-hidden="true" />
+      </button>
+      <button
+        type="button"
+        aria-label="Tema escuro"
+        aria-pressed={theme === "dark"}
+        onClick={() => select("dark")}
+      >
+        <Moon size={16} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
 const items = [
   ["/painel", "Visão geral", LayoutDashboard],
-  ["/painel/extrato", "Extrato", Layers3],
   ["/painel/rede", "Minha rede", Network],
   ["/painel/catalogo", "Catálogo", Package],
   ["/painel/pedidos", "Pedidos", ClipboardList],
-  ["/painel/perfil", "Meu perfil", UserRound],
+  ["/painel/extrato", "Extrato", Layers3],
   ["/painel/saques", "Saques", Wallet],
+  ["/painel/guia", "Guia de vendas", BookOpenText],
+  ["/painel/perfil", "Meu perfil", UserRound],
   ["/painel/admin", "Administração", ShieldCheck],
 ] as const;
 export function Nav({ admin }: { admin: boolean }) {
   const path = usePathname(),
     [open, set] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    function closeOnExit(event: FocusEvent) {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest(".sidebar")
+      ) {
+        set(false);
+      }
+    }
+    function close(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        set(false);
+        document.querySelector<HTMLButtonElement>(".mobile-toggle")?.focus();
+      }
+    }
+    document.addEventListener("keydown", close);
+    document.addEventListener("focusin", closeOnExit);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("focusin", closeOnExit);
+    };
+  }, [open]);
   return (
     <>
       <button
         className="mobile-toggle"
         aria-label="Abrir ou fechar menu"
         aria-expanded={open}
+        aria-controls="navigation"
         onClick={() => set(!open)}
       >
         {open ? <X /> : <Menu />}
       </button>
-      <nav className={open ? "opened" : ""} aria-label="Painel do revendedor">
+      <nav
+        id="navigation"
+        className={open ? "opened" : ""}
+        aria-label="Painel do revendedor"
+      >
         {items
           .filter(([url]) => admin || !url.endsWith("admin"))
           .map(([url, title, Icon]) => (

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID, randomBytes } from "node:crypto";
 import { TOTP, Secret } from "otpauth";
 import { z } from "zod";
+import { seedDemoTeam } from "./demo-team";
 import {
   now,
   one,
@@ -147,6 +148,7 @@ export async function demo() {
         items: [{ sku: p.id, quantity: q, netCents: q * p.price }],
       });
     }
+    seedDemoTeam(u);
   } catch (e) {
     failure("/entrar", e);
   }
@@ -202,6 +204,7 @@ export async function manage(f: FormData) {
     task = field(f, "task"),
     ref = field(f, "ref"),
     reason = field(f, "reason").slice(0, 160);
+  const section = task === "payout" ? "secao=saques&" : task === "plan" ? "secao=planos&" : "";
   try {
     if (task === "payout") settle(a.id, ref, field(f, "state"), reason);
     else if (task === "plan") {
@@ -285,10 +288,10 @@ export async function manage(f: FormData) {
       });
     } else throw new UserError("Operação desconhecida.");
   } catch (e) {
-    failure("/painel/admin", e);
+    redirect("/painel/admin?" + section + "erro=" + encodeURIComponent(message(e)));
   }
   revalidatePath("/painel", "layout");
-  redirect("/painel/admin?ok=Alteração+registrada");
+  redirect("/painel/admin?" + section + "ok=Alteração+registrada");
 }
 
 export async function updateProfile(f: FormData) {
