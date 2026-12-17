@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { date, money } from "@/lib/catalog";
+import { DayRange, DailyValues } from "./daily-chart";
 import styles from "./overview.module.css";
 
 export function CommissionChart({
@@ -29,7 +30,6 @@ export function CommissionChart({
       return `C${mid},${y(values[i - 1])} ${mid},${y(value)} ${x(i)},${y(value)}`;
     })
     .join(" ");
-  const label = (index: number) => when(index) + " · " + money(values[index]);
 
   return (
     <div className={styles.trend}>
@@ -48,22 +48,7 @@ export function CommissionChart({
             <span key={v}>{money(v)}</span>
           ))}
         </div>
-        <div
-          className={styles.canvas}
-          onPointerMove={(e) => {
-            const box = e.currentTarget.getBoundingClientRect();
-            setDay(
-              Math.max(
-                0,
-                Math.min(
-                  last,
-                  Math.round(((e.clientX - box.left) / box.width) * last),
-                ),
-              ),
-            );
-          }}
-          onPointerLeave={() => setDay(undefined)}
-        >
+        <div className={styles.canvas}>
           <svg
             aria-hidden="true"
             viewBox="0 0 100 100"
@@ -111,6 +96,7 @@ export function CommissionChart({
                 style={{ left: x(selected) + "%" }}
               />
               <output
+                aria-live="off"
                 className={styles.value}
                 style={{ left: `clamp(57px, ${x(selected)}%, 100% - 57px)` }}
               >
@@ -125,16 +111,12 @@ export function CommissionChart({
               top: y(values[selected ?? last]) + "%",
             }}
           />
-          <input
-            type="range"
-            min={0}
-            max={last}
-            value={selected ?? last}
-            aria-label="Consultar comissão líquida por dia"
-            aria-valuetext={label(selected ?? last)}
-            onFocus={() => setDay((v) => v ?? last)}
-            onBlur={() => setDay(undefined)}
-            onChange={(e) => setDay(e.currentTarget.valueAsNumber)}
+          <DayRange
+            label="Consultar comissão líquida por dia"
+            start={start}
+            values={values}
+            selected={selected}
+            onSelect={setDay}
           />
           <div className={styles.dates} aria-hidden="true">
             {[0, 1, 2, 3, 4].map((i) => (
@@ -145,16 +127,7 @@ export function CommissionChart({
           </div>
         </div>
       </div>
-      <details className={styles.disclosure}>
-        <summary>Valores por dia</summary>
-        <ul>
-          {values.map((v, i) => (
-            <li key={i}>
-              {when(i)} <b>{money(v)}</b>
-            </li>
-          ))}
-        </ul>
-      </details>
+      <DailyValues start={start} values={values} selected={selected} />
     </div>
   );
 }

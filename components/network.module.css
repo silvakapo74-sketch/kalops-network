@@ -11,7 +11,6 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 18px;
-  scroll-margin-top: 92px;
   font-variant-numeric: tabular-nums;
 }
 .panel {
@@ -75,16 +74,27 @@
   color: var(--muted);
   font-size: 13px;
 }
-.firstSteps a {
-  display: inline-flex;
+.firstSteps a,
+.training {
+  display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
   min-height: 44px;
   font-size: 13px;
   font-weight: 600;
 }
-.firstSteps a:hover {
+.training {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.training svg:last-child {
+  margin-left: auto;
+}
+.firstSteps a:hover,
+.training:hover {
   text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .level,
 .columns {

@@ -72,14 +72,80 @@
 }
 
 .export {
-  gap: 4px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: var(--surface);
   padding-inline: 17px;
 }
-.export svg {
-  margin-right: 4px;
+.exportDialog {
+  width: min(420px, 100% - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: clamp(18px, 5vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink);
+  overscroll-behavior: contain;
+}
+.exportDialog::backdrop {
+  background: #0c0b09a1;
+  backdrop-filter: blur(4px);
+}
+.exportDialog p {
+  margin-top: 8px;
+  font-size: 14px;
+}
+.exportOptions {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-block: 18px 14px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.exportOptions button {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 11px;
+}
+.exportOptions [aria-pressed="true"] {
+  background: var(--mn-action);
+  color: var(--mn-action-ink);
+}
+.exportDialog small {
+  display: block;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+.exportSummary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 18px;
+  padding: 15px;
+  border-radius: 12px;
+  background: var(--soft);
+}
+.exportSummary strong {
+  font-weight: 650;
+}
+.exportSummary span {
+  font: 12px/1.5 var(--mono);
+  color: var(--muted);
+}
+.exportActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.exportActions > * {
+  flex: 1 0 auto;
+  min-height: 44px;
 }
 
 .export:hover,
@@ -230,7 +296,6 @@
 }
 
 .directory {
-  scroll-margin-top: 92px;
 }
 .toolbar {
   padding: var(--edge) var(--edge) 0;
@@ -284,6 +349,16 @@
 .tip {
   padding: 0 var(--edge) 18px;
   font-size: 13px;
+}
+.tip a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lastSale > span {
+  display: block;
+  font: 500 12px/1.6 var(--sans);
 }
 
 .list {
@@ -479,14 +554,11 @@
 
 @container (max-width: 480px) {
   .header {
-    gap: 6px;
+    gap: 14px;
   }
   .export {
     font-size: 12px;
     padding-inline: 11px;
-  }
-  .export span {
-    display: none;
   }
   .nav {
     margin-top: 10px;
@@ -519,9 +591,10 @@
   .sales small {
     font-size: 10px;
   }
-  .bars {
-    max-width: 28%;
-    gap: 1px;
+  .sales .bars {
+    flex-basis: 100%;
+    max-width: none;
+    height: 60px;
   }
   .overview {
     margin-bottom: 14px;
@@ -531,6 +604,12 @@
   }
   .pages {
     gap: 4px;
+  }
+}
+
+@container (max-width: 420px) {
+  .export {
+    width: 100%;
   }
 }
 

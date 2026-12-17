@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
-  Download,
   History,
   Layers3,
   Search,
@@ -17,12 +16,21 @@ import {
   percent,
 } from "@/lib/policy";
 import { manage } from "@/lib/actions";
-import { now, one, rows, unseal } from "@/lib/db";
+import { one, rows, unseal } from "@/lib/db";
+import {
+  directory,
+  directoryLink,
+  timeSinceSale,
+  exportScope,
+  filters,
+} from "@/lib/admin-directory";
+import { ExportOrders } from "./export-orders";
 import { date, money } from "@/lib/catalog";
 import { planAt, type Plan } from "@/lib/finance";
 import { Title, Notice, type Query } from "./panel";
 import { Button } from "./ui/button";
 import styles from "./admin.module.css";
+import { SalesChart } from "./sales-chart";
 
 const sections = [
   ["equipe", "Equipe", UsersRound],
@@ -31,24 +39,21 @@ const sections = [
   ["auditoria", "Auditoria", History],
 ] as const;
 
-// Somente as condições fixas desta lista entram na consulta SQL.
-const filters = [
-  { key: "todos", label: "Todos", test: "1" },
-  { key: "ativos", label: "Contas ativas", test: "status = 'ativo'" },
-  { key: "vendas", label: "Com vendas no mês", test: "sales > 0" },
-  { key: "inicio", label: "Sem primeira venda", test: "last_sale IS NULL" },
-  {
-    key: "retomar",
-    label: "Sem novas vendas",
-    test: "last_sale IS NOT NULL AND sales = 0",
-  },
-  { key: "suspensos", label: "Contas suspensas", test: "status = 'suspenso'" },
-];
-
 type AdminQuery = Query & { secao?: string; grupo?: string };
 
 export function Admin({ q }: { q: AdminQuery }) {
   const section = sections.find(([id]) => q.secao === id)?.[0] ?? "equipe";
+  const list = section === "equipe" ? directory(q) : null;
+  const selection =
+    list && (list.search || list.group.key !== "todos")
+      ? {
+          ...exportScope({ grupo: list.group.key, q: list.search }, list.end),
+          group: list.group.key,
+          label: list.group.label,
+          search: list.search,
+          people: list.summary.count,
+        }
+      : null;
   const pending = one<{ n: number }>(
     "SELECT count(*) n FROM payouts WHERE state IN ('Solicitado','Aprovado')",
   ).n;
@@ -57,14 +62,7 @@ export function Admin({ q }: { q: AdminQuery }) {
       <Notice q={q} />
       <header className={styles.header}>
         <Title title="Administração" />
-        <a
-          href="/api/relatorio"
-          className={styles.export}
-          aria-label="Exportar pedidos em CSV"
-        >
-          <Download size={16} aria-hidden="true" />
-          <span>Exportar pedidos em</span> CSV
-        </a>
+        <ExportOrders all={exportScope()} selection={selection} />
       </header>
       <nav className={styles.nav} aria-label="Administração">
         {sections.map(([id, label, Icon]) => (
@@ -82,7 +80,7 @@ export function Admin({ q }: { q: AdminQuery }) {
           </Link>
         ))}
       </nav>
-      {section === "equipe" && <Resellers q={q} />}
+      {list && <Resellers {...list} />}
       {section === "saques" && <Payouts />}
       {section === "planos" && <Plans />}
       {section === "auditoria" && <Audit />}
@@ -90,73 +88,16 @@ export function Admin({ q }: { q: AdminQuery }) {
   );
 }
 
-// Mesmo início de mês do plano Kalops (São Paulo, UTC-3).
-// Cada venda conta uma vez, independentemente dos lançamentos de comissão.
-const activity = `
-  WITH sales_by_owner AS (
-    SELECT owner, MAX(created) last_sale,
-      SUM(CASE WHEN created >= ? THEN base - refunded ELSE 0 END) sales
-    FROM orders WHERE created <= ? AND base > refunded GROUP BY owner
-  ), resellers AS (
-    SELECT u.name, u.coupon, u.status, u.created, u.sponsor, s.last_sale,
-      COALESCE(s.sales, 0) sales
-    FROM users u LEFT JOIN sales_by_owner s ON s.owner = u.id
-    WHERE u.role = 'reseller'
-  )`;
-
-type Reseller = {
-  name: string;
-  coupon: string;
-  status: string;
-  sponsor_name: string | null;
-  last_sale: number | null;
-  sales: number;
-};
-
-function Resellers({ q }: { q: AdminQuery }) {
-  const end = now();
-  const today = new Date((end - 10800) * 1000);
-  const start =
-    Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1, 3) / 1000;
-  const group = filters.find((f) => f.key === q.grupo) ?? filters[0];
-  const search = typeof q.q === "string" ? q.q.trim().slice(0, 100) : "";
-  const matches = `${group.test} AND
-    (instr(lower(name), lower(?)) > 0 OR instr(lower(coupon), lower(?)) > 0)`;
-  const args = [start, end, search, search];
-  const summary = one<{
-    total: number;
-    ativos: number;
-    vendas: number;
-    inicio: number;
-    count: number;
-  }>(
-    `${activity}
-     SELECT COUNT(*) total,
-       COUNT(*) FILTER (WHERE status = 'ativo') ativos,
-       COUNT(*) FILTER (WHERE sales > 0) vendas,
-       COUNT(*) FILTER (WHERE last_sale IS NULL) inicio,
-       COUNT(*) FILTER (WHERE ${matches}) count
-     FROM resellers`,
-    ...args,
-  );
-
-  const pageSize = 20;
-  const pages = Math.max(1, Math.ceil(summary.count / pageSize));
-  const page = Math.min(pages, Math.max(1, parseInt(q.p || "", 10) || 1));
-  const users = rows<Reseller>(
-    `${activity}
-     SELECT r.*, (SELECT name FROM users WHERE id = r.sponsor) sponsor_name
-     FROM resellers r WHERE ${matches}
-     ORDER BY created DESC, coupon LIMIT ? OFFSET ?`,
-    ...args,
-    pageSize,
-    (page - 1) * pageSize,
-  );
-
-  const pageLink = (p: number) =>
-    "?" +
-    new URLSearchParams({ grupo: group.key, q: search, p: String(p) }) +
-    "#lista";
+function Resellers({
+  start,
+  end,
+  group,
+  search,
+  summary,
+  page,
+  pages,
+  users,
+}: ReturnType<typeof directory>) {
   const metrics = [
     ["ativos", "Contas ativas"],
     ["vendas", "Com vendas no mês"],
@@ -171,7 +112,7 @@ function Resellers({ q }: { q: AdminQuery }) {
           {metrics.map(([id, label]) => (
             <Link
               key={id}
-              href={"?grupo=" + id + "#lista"}
+              href={directoryLink(id, search)}
               aria-current={group.key === id ? "true" : undefined}
               prefetch={false}
             >
@@ -186,7 +127,11 @@ function Resellers({ q }: { q: AdminQuery }) {
       <section id="lista" className={styles.directory}>
         <div className={styles.toolbar}>
           <h2>
-            Revendedores <span>{summary.count}</span>
+            Revendedores
+            <span>
+              {summary.count}
+              {search || group.key !== "todos" ? ` de ${summary.total}` : ""}
+            </span>
           </h2>
           <form role="search" action="#lista" key={group.key + ":" + search}>
             <input
@@ -220,7 +165,8 @@ function Resellers({ q }: { q: AdminQuery }) {
               Contas ativas têm acesso liberado, mesmo sem vendas. Contamos as
               vendas de cada cupom pelo valor pago, descontando devoluções.
               Pedidos totalmente estornados ficam de fora. A primeira venda
-              considera todo o histórico. O mês segue o horário de São Paulo.
+              considera todo o histórico. O mês segue o horário de São Paulo. Os
+              cartões mostram a rede inteira. Os filtros alteram só a lista.
             </p>
           </details>
           {(search || group.key !== "todos") && (
@@ -229,14 +175,25 @@ function Resellers({ q }: { q: AdminQuery }) {
         </div>
         {summary.count > 0 && group.key === "inicio" && (
           <p className={styles.tip}>
-            Ajude quem está começando a escolher um produto, apresentar o preço
-            e enviar o cupom de compra a um cliente.
+            Para orientar a primeira venda, veja as{" "}
+            <Link href={directoryLink("orientar", search)}>
+              contas ativas sem pedido
+            </Link>
+            . Assim você exclui contas suspensas e quem só teve pedidos
+            estornados.
+          </p>
+        )}
+        {summary.count > 0 && group.key === "orientar" && (
+          <p className={styles.tip}>
+            Ajude o revendedor a escolher um produto, apresentar o preço e
+            enviar o cupom a um cliente. Indicações de equipe não contam como
+            pedidos próprios.
           </p>
         )}
         {summary.count > 0 && group.key === "retomar" && (
           <p className={styles.tip}>
-            Estes revendedores já venderam em meses anteriores. Use a data da
-            última venda para organizar o acompanhamento.
+            Esta lista reúne quem já vendeu, mas ainda não vendeu neste mês.
+            Confira a última venda antes de retomar o contato.
           </p>
         )}
         {users.length > 0 ? (
@@ -263,7 +220,14 @@ function Resellers({ q }: { q: AdminQuery }) {
                 </span>
                 <span className={styles.lastSale}>
                   <small>Última venda</small>
-                  {u.last_sale ? date(u.last_sale) : "Sem vendas"}
+                  {u.last_sale !== null
+                    ? date(u.last_sale)
+                    : u.order_count === 0
+                      ? "Sem pedidos"
+                      : "Só estornos totais"}
+                  {group.key === "retomar" && u.last_sale !== null && (
+                    <span>{timeSinceSale(u.last_sale, end)}</span>
+                  )}
                 </span>
                 <span className={styles.amount}>
                   <small>Vendas no mês</small>
@@ -282,7 +246,7 @@ function Resellers({ q }: { q: AdminQuery }) {
         {pages > 1 && (
           <nav className={styles.pages} aria-label="Páginas de revendedores">
             {page > 1 && (
-              <Link href={pageLink(page - 1)}>
+              <Link href={directoryLink(group.key, search, page - 1)}>
                 <ChevronLeft size={16} />
                 Anterior
               </Link>
@@ -291,7 +255,7 @@ function Resellers({ q }: { q: AdminQuery }) {
               {page} de {pages}
             </span>
             {page < pages && (
-              <Link href={pageLink(page + 1)}>
+              <Link href={directoryLink(group.key, search, page + 1)}>
                 Próxima
                 <ChevronRight size={16} />
               </Link>
@@ -348,10 +312,13 @@ function Sales({ start, end }: { start: number; end: number }) {
   );
   const total = daily.reduce((sum, d) => sum + d.value, 0);
   const orders = daily.reduce((sum, d) => sum + d.orders, 0);
-  const max = Math.max(1, ...daily.map((d) => d.value));
   const days = Math.floor((end - start) / 86400) + 1;
+  const values = Array.from(
+    { length: days },
+    (_, i) => daily.find((d) => d.day === i)?.value ?? 0,
+  );
   return (
-    <section className={styles.sales} aria-label="Vendas líquidas da rede">
+    <SalesChart key={start} start={start} values={values}>
       <div>
         <span>Vendas líquidas da rede</span>
         <strong>{money(total)}</strong>
@@ -360,19 +327,7 @@ function Sales({ start, end }: { start: number; end: number }) {
           {date(start).slice(0, 5)} a {date(end).slice(0, 5)}
         </small>
       </div>
-      {total > 0 && (
-        <div className={styles.bars} aria-hidden="true">
-          {Array.from({ length: days }, (_, i) => {
-            const v = daily.find((d) => d.day === i)?.value || 0;
-            return (
-              <span key={i} title={date(start + i * 86400) + " · " + money(v)}>
-                <i style={{ height: (v / max) * 100 + "%" }} />
-              </span>
-            );
-          })}
-        </div>
-      )}
-    </section>
+    </SalesChart>
   );
 }
 

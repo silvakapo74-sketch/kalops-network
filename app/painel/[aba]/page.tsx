@@ -35,7 +35,7 @@ export default async function Page({
   searchParams,
 }: {
   params: Promise<{ aba: string }>;
-  searchParams: Promise<Query>;
+  searchParams: Promise<Query & { etapa?: string }>;
 }) {
   const u = await requireUser(),
     q = await searchParams;
@@ -47,7 +47,7 @@ export default async function Page({
     case "catalogo":
       return <Catalog u={u} q={q} />;
     case "guia":
-      return <SalesGuide />;
+      return <SalesGuide etapa={q.etapa} />;
     case "perfil":
       return <Profile u={u} q={q} />;
     case "pedidos":

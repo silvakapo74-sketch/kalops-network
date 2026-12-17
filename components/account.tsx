@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { orderCode } from "@/lib/order-code";
-import { rows, type User } from "@/lib/db";
+import { now, rows, type User } from "@/lib/db";
+import { couponSalesWindow } from "@/lib/monthly-sales";
 import { money, date, products } from "@/lib/catalog";
 import { updateProfile } from "@/lib/actions";
 import { ChevronDown } from "lucide-react";
@@ -46,6 +47,13 @@ export function Profile({ u, q }: { u: User; q: Query }) {
 }
 export function OrderHistory({ u, q }: { u: User; q: Query }) {
   const p = Math.max(1, Math.min(100000, parseInt(q.p || "1") || 1));
+  const monthly = q.periodo === "mes";
+  const time = now();
+  const { where, params } = monthly
+    ? couponSalesWindow(u.id, time)
+    : { where: "o.owner=? OR b.user_id=?", params: [u.id, u.id] };
+  const pageLink = (page: number) =>
+    `?${monthly ? "periodo=mes&" : ""}p=${page}`;
   const data = rows<{
     seq: number;
     owner: string;
@@ -54,21 +62,44 @@ export function OrderHistory({ u, q }: { u: User; q: Query }) {
     refunded: number;
     created: number;
   }>(
-    `SELECT o.*,n.seq FROM orders o JOIN order_numbers n ON n.order_id=o.id LEFT JOIN order_buyers b ON b.order_id=o.id WHERE o.owner=? OR b.user_id=? ORDER BY o.created DESC,o.rowid DESC LIMIT 26 OFFSET ?`,
-    u.id,
-    u.id,
+    `SELECT o.*,n.seq FROM orders o JOIN order_numbers n ON n.order_id=o.id LEFT JOIN order_buyers b ON b.order_id=o.id WHERE ${where} ORDER BY o.created DESC,o.rowid DESC LIMIT 26 OFFSET ?`,
+    ...params,
     (p - 1) * 25,
   );
   return (
     <>
       <Title
         title="Pedidos"
-        sub="Vendas identificadas com seu cupom e compras vinculadas à sua conta."
+        sub={
+          monthly
+            ? "Vendas do seu cupom que contam para a graduação neste mês, já descontados os estornos."
+            : "Vendas identificadas com seu cupom e compras vinculadas à sua conta."
+        }
       />
       <section className="card section">
-        <h2>Histórico</h2>
+        <div className="order-period">
+          <h2>
+            {monthly
+              ? "Meu cupom · " +
+                new Intl.DateTimeFormat("pt-BR", {
+                  month: "long",
+                  year: "numeric",
+                  timeZone: "America/Sao_Paulo",
+                }).format(time * 1000)
+              : "Histórico"}
+          </h2>
+          <Link
+            href={monthly ? "/painel/pedidos" : "/painel/pedidos?periodo=mes"}
+          >
+            {monthly ? "Ver histórico completo" : "Meu cupom neste mês"}
+          </Link>
+        </div>
         {!data.length && (
-          <p className="empty">Seus pedidos confirmados aparecerão aqui.</p>
+          <p className="empty">
+            {monthly
+              ? "Ainda não há vendas líquidas com seu cupom neste mês."
+              : "Seus pedidos confirmados aparecerão aqui."}
+          </p>
         )}
         {data.slice(0, 25).map((o) => {
           const items: { sku: string; quantity: number; netCents: number }[] =
@@ -106,8 +137,8 @@ export function OrderHistory({ u, q }: { u: User; q: Query }) {
           );
         })}
         <div className="pager">
-          {p > 1 && <Link href={`?p=${p - 1}`}>← Anterior</Link>}
-          {data.length > 25 && <Link href={`?p=${p + 1}`}>Próxima →</Link>}
+          {p > 1 && <Link href={pageLink(p - 1)}>← Anterior</Link>}
+          {data.length > 25 && <Link href={pageLink(p + 1)}>Próxima →</Link>}
         </div>
       </section>
     </>

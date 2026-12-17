@@ -1,21 +1,19 @@
 import { orderCode } from "@/lib/order-code";
 import { current } from "@/lib/session";
-import { audit, rows } from "@/lib/db";
-export async function GET() {
+import { audit } from "@/lib/db";
+import { exportOrders } from "@/lib/admin-directory";
+
+export async function GET(request: Request) {
   const a = await current();
   if (a?.role !== "admin") return new Response(null, { status: 403 });
-  const data = rows<{
-    order_id: string;
-    coupon: string;
-    base: number;
-    refunded: number;
-    total: number;
-    plan: number;
-    seq: number;
-  }>(
-    `SELECT o.id order_id,o.coupon,o.base,o.refunded,coalesce(sum(e.value),0) total,o.plan,n.seq FROM orders o JOIN order_numbers n ON n.order_id=o.id LEFT JOIN entries e ON e.order_id=o.id GROUP BY o.id ORDER BY o.created DESC`,
-  );
-  audit(a.id, "exportacao", "pedidos");
+  const { searchParams } = new URL(request.url);
+  const data = exportOrders(searchParams);
+  if (data === null) {
+    return new Response("Filtros de exportação inválidos.", { status: 400 });
+  }
+  const filtered = searchParams.get("escopo") === "lista";
+  if (filtered) audit(a.id, "exportacao", "pedidos", "Lista filtrada");
+  else audit(a.id, "exportacao", "pedidos");
   const escape = (v: unknown) =>
     '"' +
     String(v)
@@ -32,7 +30,9 @@ export async function GET() {
     {
       headers: {
         "Content-Type": "text/csv;charset=utf-8",
-        "Content-Disposition": "attachment; filename=conciliacao.csv",
+        "Content-Disposition": filtered
+          ? "attachment; filename=conciliacao-lista.csv"
+          : "attachment; filename=conciliacao.csv",
         "Cache-Control": "private, no-store",
       },
     },

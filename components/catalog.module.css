@@ -9,6 +9,12 @@
 .dialog header,
 .selection,
 .selection a,
+.selectionBar,
+.selectionBar button,
+.editor,
+.editor button,
+.review > div,
+.review > span,
 .actions,
 .actions button {
   display: flex;
@@ -47,6 +53,10 @@
 }
 .toolbar > div {
   gap: clamp(14px, 2vw, 28px);
+}
+.toolbar .shortcuts {
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 .toolbar button,
 .jump {
@@ -111,6 +121,62 @@
   color: #ccc;
   font-size: 11px;
 }
+.pick {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #191916;
+  border-radius: 50%;
+}
+.pick svg {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+  background: #faf9f6;
+  border-radius: 50%;
+  border: 1px solid #0002;
+}
+.pick[aria-pressed="true"] svg {
+  color: #fff;
+  background: #191916;
+  border-color: #fff;
+}
+.pick:focus-visible {
+  outline-offset: -3px;
+  box-shadow: inset 0 0 0 3px white;
+}
+.grid:has(+ .selectionBar) :is(a, button) {
+  scroll-margin-bottom: 94px;
+}
+.selectionBar {
+  position: sticky;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 2;
+  width: fit-content;
+  max-width: 100%;
+  margin: 14px auto 0;
+  padding: 6px;
+  border-radius: 34px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 5px 24px #0002;
+}
+.selectionBar button {
+  justify-content: center;
+  min-height: 44px;
+  padding-inline: clamp(12px, 3vw, 20px);
+  border-radius: 24px;
+  font-size: 13px;
+}
+.selectionBar button:last-child {
+  background: var(--mn-action);
+  color: var(--mn-action-ink);
+  font-weight: 600;
+}
 .info {
   display: flex;
   flex: 1;
@@ -166,7 +232,6 @@
 .simulator {
   margin-top: 24px;
   padding: clamp(16px, 2vw, 26px);
-  scroll-margin-top: 90px;
 }
 .simulator p {
   margin-top: 8px;
@@ -203,7 +268,7 @@
   height: 44px;
 }
 .selection {
-  margin: 12px 0 20px;
+  margin: 10px 0 6px;
   gap: 16px;
 }
 .selection img {
@@ -217,14 +282,52 @@
   font-size: 13px;
   font-weight: 500;
 }
+.editor {
+  justify-content: space-between;
+  min-height: 44px;
+}
+.editor button {
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  gap: 5px;
+}
 .dialog textarea {
   display: block;
   width: 100%;
   resize: vertical;
   border: 1px solid var(--line);
   padding: 12px;
-  margin: 6px 0;
+  margin: 0;
   font: 400 14px/1.5 var(--sans);
+}
+.review {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  margin: 10px 0 6px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.review > div {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.review > span {
+  color: var(--muted);
+  gap: 5px;
+}
+.review code {
+  font: 500 13px var(--mono);
+  letter-spacing: 0.02em;
+}
+.dialog small {
+  display: block;
+  line-height: 1.45;
 }
 .actions {
   flex-wrap: wrap;
@@ -289,5 +392,36 @@
   .dialog textarea,
   .simulator :is(select, input) {
     font-size: 16px;
+  }
+  .actions button {
+    flex-basis: auto;
+    font-size: 12px;
+    padding-inline: 8px;
+    gap: 5px;
+  }
+  .actions .copySuffix {
+    display: none;
+  }
+}
+@media (max-height: 660px) {
+  .dialog {
+    padding-block: 8px 14px;
+    max-height: calc(100dvh - 16px);
+  }
+  .dialog textarea {
+    height: 154px;
+    padding: 9px;
+    line-height: 1.38;
+  }
+  .selection {
+    margin: 2px 0;
+    gap: 10px;
+  }
+  .selection img {
+    width: 58px;
+    height: 58px;
+  }
+  .actions {
+    margin-top: 10px;
   }
 }

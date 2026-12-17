@@ -23,11 +23,12 @@ Abra http://localhost:3000 e clique em **Explorar demonstração**. Cada visita 
 
 ## Prévia da rede
 
-- **Visão geral** separa comissões do próprio cupom e da rede. Compare 7, 30 e 90 dias, consulte os valores por dia e confira o progresso até a próxima graduação.
+- **Visão geral** separa comissões do próprio cupom e da rede. Toque no gráfico para consultar um dia ou abra **Valores por dia**. Em **Ver composição**, confira o volume líquido do mês e abra somente os pedidos do seu cupom que entram na graduação. Equipes com uma ou duas pessoas nos níveis elegíveis veem apenas o total no detalhe do volume.
 - **Minha rede** exibe até cinco níveis abaixo do titular. O volume para graduação segue o cálculo existente, que inclui o titular e as quatro primeiras gerações abaixo dele. No plano de demonstração, apenas as vendas elegíveis dos indicados diretos geram a comissão de indicação.
-- **Catálogo** permite baixar a foto disponível e preparar uma mensagem editável com o cupom KLP. Os cupons de teste são identificados no texto. O convite REV fica em **Minha rede**. O compartilhamento depende de uma ação de quem usa o painel.
-- **Guia de vendas** traz sugestões para apresentar um produto à barbearia, acompanhar o pedido, propor reposição e orientar novos revendedores.
-- **Administração** separa a situação da conta da atividade de vendas. Busque um revendedor por nome ou cupom e compare quem vendeu no mês, quem aguarda a primeira venda e quem já vendeu em meses anteriores. Equipe, Saques, Planos e Auditoria têm abas próprias.
+- **Catálogo** permite baixar a foto disponível e preparar uma mensagem com um cupom KLP. Use **+** para reunir vários itens. O catálogo mantém em memória a edição de cada seleção até sair da página ou recarregá-la. Fechar e reabrir o diálogo preserva o texto. O convite REV fica em **Minha rede**.
+- **Guia de vendas** traz sugestões para apresentar um produto à barbearia, acompanhar o pedido e propor reposição. Em **Minha rede**, abra **Orientar a primeira venda** para ensaiar uma apresentação em dupla.
+- **Administração** separa a situação da conta da atividade de vendas. A busca aceita nomes com ou sem acentos. Use **Ativas sem pedido** para encontrar revendedores ativos sem nenhum pedido próprio. **Sem primeira venda** também pode incluir perfis suspensos e vendas totalmente estornadas. Em **Sem novas vendas**, confira há quanto tempo ocorreu a última venda.
+- **Exportar pedidos** abre a conferência de quantidade e período. Com filtros aplicados, **Lista filtrada** inclui todo o histórico dos revendedores correspondentes em todas as páginas. **Toda a rede** inclui todos os pedidos. A seleção é recalculada ao baixar. A exportação continua restrita ao administrador.
 
 As [referências de venda direta e recomendações de avaliação](docs/referencias-rede.md) registram as fontes e os critérios sugeridos para um futuro piloto.
 

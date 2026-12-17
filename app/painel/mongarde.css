@@ -257,6 +257,10 @@
 }
 .mongarde-panel .skip {
   color: #111;
+  position: fixed;
+  z-index: 11;
+  border-radius: 10px;
+  outline-color: #111;
 }
 .mongarde-panel[data-theme="dark"] .message:not(.error) {
   background: #172e28;
@@ -367,8 +371,9 @@
   .mongarde-panel .content :is(input, select, textarea) {
     font-size: 16px;
   }
-  .mongarde-panel .content :is(section, details, [id]) {
-    scroll-margin-top: 82px;
+  /* Reserve espaço para o menu fixo ao navegar por âncoras e por teclado. */
+  html:has(.mongarde-panel) {
+    scroll-padding-top: 82px;
   }
   .mongarde-panel .filter {
     flex-wrap: wrap;
@@ -376,6 +381,22 @@
   .mongarde-panel :is(.btn, .copy) {
     min-height: 44px;
   }
+}
+.order-period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.order-period a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .order-card {
   margin: 0;

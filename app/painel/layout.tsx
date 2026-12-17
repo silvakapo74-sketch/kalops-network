@@ -72,7 +72,7 @@ export default async function Portal({
             </Link>
           </div>
         </header>
-        <main id="conteudo" className="content">
+        <main id="conteudo" className="content" tabIndex={-1}>
           <AutoRefresh />
           {children}
         </main>

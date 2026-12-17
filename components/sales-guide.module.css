@@ -53,6 +53,25 @@
   font-size: 14px;
   line-height: 1.7;
 }
+.steps {
+  display: grid;
+  gap: 14px;
+  padding-left: 20px;
+  margin-top: 18px;
+  list-style: decimal;
+}
+.steps li {
+  padding-left: 5px;
+}
+.steps li::marker {
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.steps strong {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 3px;
+}
 .sample {
   margin: 18px 0 10px;
   background: var(--surface);
@@ -64,17 +83,22 @@
   margin-top: 5px;
   font-weight: 600;
 }
-.chapters a {
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-bottom: 10px;
+}
+.actions a {
   display: flex;
   align-items: center;
   gap: 7px;
   font-weight: 600;
   min-height: 44px;
   width: fit-content;
-  margin-bottom: 10px;
   font-size: 13px;
 }
-.chapters a:hover {
+.actions a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }

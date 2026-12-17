@@ -151,6 +151,14 @@ export function Nav({ admin }: { admin: boolean }) {
     [open, set] = useState(false);
   useEffect(() => {
     if (!open) return;
+    function closeOnExit(event: FocusEvent) {
+      if (
+        event.target instanceof Element &&
+        !event.target.closest(".sidebar")
+      ) {
+        set(false);
+      }
+    }
     function close(event: KeyboardEvent) {
       if (event.key === "Escape") {
         set(false);
@@ -158,7 +166,11 @@ export function Nav({ admin }: { admin: boolean }) {
       }
     }
     document.addEventListener("keydown", close);
-    return () => document.removeEventListener("keydown", close);
+    document.addEventListener("focusin", closeOnExit);
+    return () => {
+      document.removeEventListener("keydown", close);
+      document.removeEventListener("focusin", closeOnExit);
+    };
   }, [open]);
   return (
     <>

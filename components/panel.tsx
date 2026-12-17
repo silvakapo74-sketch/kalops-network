@@ -15,6 +15,8 @@ import { Copy, Reveal } from "./client";
 import { CommissionChart } from "./commission-chart";
 import s from "./overview.module.css";
 import { GradeProgress } from "./grade-progress";
+import { MonthlyVolume } from "./monthly-volume";
+import { volumeBreakdown } from "@/lib/monthly-sales";
 import { EntryRow } from "./entry-row";
 import { Button } from "./ui/button";
 import { type User, rows, now } from "@/lib/db";
@@ -23,6 +25,7 @@ import { wallet, planAt, rank, team, volume } from "@/lib/finance";
 import { withdraw } from "@/lib/actions";
 
 export type Query = {
+  periodo?: string;
   ok?: string;
   erro?: string;
   dias?: string;
@@ -315,7 +318,7 @@ function Trend({ id, days }: { id: string; days: number }) {
   const personal = data.reduce((sum, item) => sum + item.personal, 0);
   return (
     <CommissionChart
-      key={days}
+      key={`${start}-${days}`}
       values={values}
       personal={personal}
       start={start}
@@ -324,9 +327,11 @@ function Trend({ id, days }: { id: string; days: number }) {
 }
 
 export function Overview({ u, q }: { u: User; q: Query }) {
-  const w = wallet(u.id),
-    plan = planAt(),
-    r = plan ? rank(u.id, plan) : null,
+  const time = now(),
+    w = wallet(u.id),
+    plan = planAt(time),
+    r = plan ? rank(u.id, plan, time) : null,
+    total = r?.volume ?? volume(u.id, time),
     d = period(q);
   const members = team(u.id);
   const direct = members.filter((m) => m.depth === 1).length;
@@ -362,13 +367,13 @@ export function Overview({ u, q }: { u: User; q: Query }) {
           <div className={s.eyebrow}>
             <ChartNoAxesCombined size={18} /> Volume mensal
           </div>
-          <strong className={s.number}>
-            {money(r?.volume ?? volume(u.id))}
-          </strong>
+          <strong className={s.number}>{money(total)}</strong>
           <p>Vendas líquidas para graduação</p>
-          <Link href="/painel/pedidos">
-            Meus pedidos <ArrowRight size={15} />
-          </Link>
+          <MonthlyVolume
+            time={time}
+            total={total}
+            breakdown={volumeBreakdown(u.id, time, total, members)}
+          />
         </section>
         <section className={`card ${s.stat}`}>
           <div className={s.eyebrow}>

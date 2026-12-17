@@ -51,7 +51,7 @@
 }
 .eyebrow,
 .wallet a,
-.stat a,
+.stat > :is(a, button),
 .extra,
 .rank,
 .codes a,
@@ -96,7 +96,7 @@
   text-shadow: 0 1px 12px #0007;
 }
 .wallet a,
-.stat a,
+.stat > :is(a, button),
 .codes a {
   font-size: 13px;
   font-weight: 600;
@@ -135,13 +135,13 @@
 .stat .number {
   margin: 24px 0 6px;
 }
-.stat small {
+.stat > .number small {
   margin-left: 4px;
   font-size: 14px;
   font-weight: 450;
   letter-spacing: 0;
 }
-.stat p,
+.stat > p,
 .next p,
 .rank p,
 .disclosure p,
@@ -149,7 +149,7 @@
   font-size: 13px;
   line-height: 1.55;
 }
-.stat a,
+.stat > :is(a, button),
 .codes a {
   margin-top: auto;
   padding-top: 16px;
@@ -157,13 +157,13 @@
   justify-content: space-between;
   min-height: 43px;
 }
-.stat p {
+.stat > p {
   padding-bottom: 16px;
 }
-.stat a {
+.stat > :is(a, button) {
   border-top: 1px solid var(--line);
 }
-.stat a:hover,
+.stat > :is(a, button):hover,
 .codes a:hover,
 .latest a:hover {
   text-decoration: underline;
@@ -466,14 +466,14 @@
     font-size: clamp(18px, 5vw, 24px);
     margin: 16px 0 5px;
   }
-  .stat small {
+  .stat > .number small {
     font-size: 12px;
   }
-  .stat p {
+  .stat > p {
     font-size: 12px;
     padding-bottom: 12px;
   }
-  .stat a {
+  .stat > :is(a, button) {
     min-height: 44px;
     padding: 0;
     font-size: 12px;
@@ -520,6 +520,12 @@
   }
 }
 @media (max-width: 380px) {
+  .stat > :is(a, button) {
+    gap: 3px;
+  }
+  .stat > button svg {
+    width: 13px;
+  }
   .overview > .stat {
     padding-inline: 10px;
   }

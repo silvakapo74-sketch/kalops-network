@@ -1,9 +1,16 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, ChevronRight, Search, UsersRound } from "lucide-react";
+import {
+  ArrowUpRight,
+  BookOpenText,
+  ChevronRight,
+  Search,
+  UsersRound,
+} from "lucide-react";
 import { now, rows, sandbox, type User } from "@/lib/db";
 import { planAt, team } from "@/lib/finance";
 import { percent } from "@/lib/policy";
+import { normalizeSearch as normalize } from "@/lib/search";
 import { type Query, Title } from "./panel";
 import { NetworkInvite } from "./network-invite";
 import s from "./network.module.css";
@@ -11,11 +18,6 @@ import s from "./network.module.css";
 const levels = [1, 2, 3, 4, 5];
 const pageSize = 25;
 const firstName = (name: string) => name.trim().split(/\s+/)[0];
-const normalize = (name: string) =>
-  name
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
 
 // Esta consulta descreve apenas a equipe visível. A graduação e as comissões
 // têm critérios próprios e continuam calculadas em lib/finance.
@@ -189,6 +191,14 @@ export function Network({ u, q }: { u: User; q: Query }) {
               </p>
             </>
           )}
+          <Link
+            href="/painel/guia?etapa=orientacao#orientacao"
+            className={s.training}
+          >
+            <BookOpenText size={17} aria-hidden="true" />
+            Orientar a primeira venda
+            <ArrowUpRight size={15} aria-hidden="true" />
+          </Link>
         </section>
         <section
           className={s.invite}

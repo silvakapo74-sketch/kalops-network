@@ -11,7 +11,7 @@
     "start": "next start",
     "check": "tsc --noEmit",
     "admin": "node --env-file-if-exists=.env.local --experimental-strip-types scripts/admin.ts",
-    "test": "node --experimental-strip-types --test scripts/finance.test.ts scripts/demo-team.test.ts"
+    "test": "node --experimental-strip-types --test scripts/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/bodoni-moda": "5.3.1",

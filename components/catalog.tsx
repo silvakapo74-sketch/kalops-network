@@ -16,7 +16,7 @@ export function Catalog({ u, q }: { u: User; q: Query }) {
       <div className={styles.header}>
         <Title
           title="Catálogo de atacado"
-          sub="Compartilhe o produto com seu cupom de compra. Os preços são por unidade."
+          sub="Use o + para reunir produtos em uma mensagem com seu cupom. Preços por unidade."
         />
         <div className={styles.coupon}>
           <TicketPercent size={18} aria-hidden="true" />
@@ -24,7 +24,7 @@ export function Catalog({ u, q }: { u: User; q: Query }) {
           <Copy text={u.coupon} />
         </div>
       </div>
-      <CatalogShelf coupon={u.coupon} demo={sandbox} />
+      <CatalogShelf key={u.coupon} coupon={u.coupon} demo={sandbox} />
       {sandbox && (
         <section id="simular" className={styles.simulator}>
           <h2>Simular venda com meu cupom</h2>
