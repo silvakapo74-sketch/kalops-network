@@ -3,7 +3,8 @@ import { orderCode } from "@/lib/order-code";
 import { rows, type User } from "@/lib/db";
 import { money, date, products } from "@/lib/catalog";
 import { updateProfile } from "@/lib/actions";
-import { Title, Notice, type Query } from "./panel";
+import { ChevronDown } from "lucide-react";
+import { Title, Notice, ProductThumb, type Query } from "./panel";
 import { Button } from "./ui/button";
 export function Profile({ u, q }: { u: User; q: Query }) {
   return (
@@ -69,31 +70,41 @@ export function OrderHistory({ u, q }: { u: User; q: Query }) {
         {!data.length && (
           <p className="empty">Seus pedidos confirmados aparecerão aqui.</p>
         )}
-        {data.slice(0, 25).map((o) => (
-          <details key={o.seq} className="admin-row">
-            <summary>
-              {orderCode(o.seq)} · {date(o.created)} ·{" "}
-              {o.owner === u.id ? "Venda com cupom" : "Compra própria"} ·{" "}
-              {money(o.base - o.refunded)}
-            </summary>
-            <small>Estornado {money(o.refunded)}</small>
-            {(
-              JSON.parse(o.items) as {
-                sku: string;
-                quantity: number;
-                netCents: number;
-              }[]
-            ).map((item, i) => (
-              <div className="list-row" key={i}>
-                <b>
-                  {products.find((p) => p.id === item.sku)?.name || item.sku} ×{" "}
-                  {item.quantity}
-                </b>
-                <span>{money(item.netCents)}</span>
-              </div>
-            ))}
-          </details>
-        ))}
+        {data.slice(0, 25).map((o) => {
+          const items: { sku: string; quantity: number; netCents: number }[] =
+            JSON.parse(o.items);
+          const first = items[0];
+          return (
+            <details key={o.seq} className="order-card">
+              <summary>
+                <ProductThumb sku={first.sku} />
+                <span>
+                  <b>
+                    {products.find((p) => p.id === first.sku)?.name ??
+                      first.sku}
+                    {items.length > 1 && " +" + (items.length - 1)}
+                  </b>
+                  <small>
+                    {orderCode(o.seq)} · {date(o.created)} ·{" "}
+                    {o.owner === u.id ? "Venda com cupom" : "Compra própria"}
+                  </small>
+                </span>
+                <strong>{money(o.base - o.refunded)}</strong>
+                <ChevronDown aria-hidden="true" size={16} />
+              </summary>
+              <small>Estornado {money(o.refunded)}</small>
+              {items.map((item, i) => (
+                <div className="list-row" key={i}>
+                  <b>
+                    {products.find((p) => p.id === item.sku)?.name || item.sku}{" "}
+                    × {item.quantity}
+                  </b>
+                  <span>{money(item.netCents)}</span>
+                </div>
+              ))}
+            </details>
+          );
+        })}
         <div className="pager">
           {p > 1 && <Link href={`?p=${p - 1}`}>← Anterior</Link>}
           {data.length > 25 && <Link href={`?p=${p + 1}`}>Próxima →</Link>}

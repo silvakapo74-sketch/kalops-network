@@ -1,0 +1,293 @@
+.header,
+.toolbar,
+.coupon,
+.toolbar > div,
+.jump,
+.price,
+.price a,
+.info > button,
+.dialog header,
+.selection,
+.selection a,
+.actions,
+.actions button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.header,
+.toolbar,
+.price,
+.dialog header {
+  justify-content: space-between;
+}
+.header {
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.header :global(.heading) {
+  margin: 0;
+}
+.coupon {
+  flex-wrap: wrap;
+  padding-inline: 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+}
+.coupon button {
+  min-height: 44px;
+  margin-left: 6px;
+}
+.toolbar {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  margin: 18px 0;
+}
+.toolbar > div {
+  gap: clamp(14px, 2vw, 28px);
+}
+.toolbar button,
+.jump {
+  min-height: 46px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.toolbar button {
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+.toolbar button[aria-pressed="true"] {
+  border-color: currentColor;
+  color: var(--ink);
+}
+.jump,
+.price a,
+.selection a {
+  font-weight: 600;
+  font-size: 12px;
+  gap: 4px;
+}
+.jump:hover,
+.price a:hover,
+.selection a:hover {
+  text-decoration: underline;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.5vw, 22px);
+}
+.product,
+.simulator,
+.dialog {
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: 18px;
+  border: 1px solid var(--line);
+}
+.product {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  aspect-ratio: 0.9;
+  overflow: hidden;
+  border-radius: 17px 17px 0 0;
+  background: #000;
+  color: #e9e4dc;
+}
+.photo img {
+  object-fit: cover;
+}
+.photo span {
+  color: #ccc;
+  font-size: 11px;
+}
+.info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: clamp(12px, 5.5cqw, 22px);
+}
+.info small {
+  font:
+    400 11px/1.4 "IBM Plex Mono",
+    monospace;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.product .info h2 {
+  margin: 6px 0 8px;
+  font-size: clamp(16px, 6.5cqw, 24px);
+  line-height: 1.27;
+  text-wrap: balance;
+}
+.price {
+  margin-top: auto;
+  min-height: 44px;
+  flex-wrap: wrap;
+}
+.price strong {
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.02em;
+}
+.price a,
+.selection a {
+  min-height: 44px;
+  color: var(--muted);
+}
+.info > button,
+.actions button {
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  min-height: 44px;
+}
+.info > button {
+  margin-top: 8px;
+}
+.info > button:hover,
+.actions button:last-child {
+  background: var(--mn-action);
+  color: var(--mn-action-ink);
+  border-color: var(--mn-action);
+}
+.simulator {
+  margin-top: 24px;
+  padding: clamp(16px, 2vw, 26px);
+  scroll-margin-top: 90px;
+}
+.simulator p {
+  margin-top: 8px;
+}
+.simulator label {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.simulator label:first-of-type {
+  flex: 2 1 220px;
+}
+.simulator :is(select, input, button) {
+  min-height: 46px;
+  width: 100%;
+}
+.simulator button {
+  flex: 1 1 220px;
+}
+
+.dialog {
+  margin: auto;
+  padding: 14px clamp(16px, 4vw, 24px) 20px;
+  width: min(480px, 100% - 24px);
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.55);
+}
+.dialog header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.selection {
+  margin: 12px 0 20px;
+  gap: 16px;
+}
+.selection img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.dialog label,
+.dialog p {
+  font-size: 13px;
+  font-weight: 500;
+}
+.dialog textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  border: 1px solid var(--line);
+  padding: 12px;
+  margin: 6px 0;
+  font: 400 14px/1.5 var(--sans);
+}
+.actions {
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+.actions button {
+  flex: 1 1 156px;
+}
+.actions button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.actions button:focus-visible {
+  outline-color: var(--ink);
+}
+.dialog p:not(:empty) {
+  margin-top: 10px;
+}
+
+@container (max-width: 212px) {
+  .info {
+    padding: 10px;
+  }
+  .info small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  .product .info h2 {
+    font-size: 15px;
+  }
+  .price {
+    flex-direction: column;
+    align-items: start;
+    min-height: 67px;
+    gap: 0;
+  }
+  .price strong {
+    font-size: 15px;
+  }
+  .info > button {
+    font-size: 12px;
+    gap: 5px;
+    margin: 0;
+  }
+}
+@media (max-width: 1040px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .grid {
+    gap: 12px 8px;
+  }
+  .toolbar {
+    margin: 12px 0;
+  }
+  .toolbar button,
+  .jump {
+    font-size: 12px;
+  }
+  .dialog textarea,
+  .simulator :is(select, input) {
+    font-size: 16px;
+  }
+}

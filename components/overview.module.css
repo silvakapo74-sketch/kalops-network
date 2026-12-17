@@ -1,0 +1,581 @@
+.greeting,
+.between,
+.next > div,
+.disclosure li,
+.codes > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.greeting {
+  margin-bottom: 26px;
+}
+.greeting h1 {
+  word-spacing: 0.06em;
+}
+.grid:has(details[open]) {
+  align-items: start;
+}
+.greeting a {
+  padding: 0 21px;
+  min-height: 46px;
+}
+.overview,
+.grid {
+  display: grid;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+.overview {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr) minmax(0, 1fr);
+}
+.grid {
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  align-items: stretch;
+}
+.grid > :only-child {
+  grid-column: 1/-1;
+}
+.overview > section,
+.grade,
+.codes,
+.chart {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(18px, 1.75vw, 30px);
+  border-radius: 18px;
+}
+.eyebrow,
+.wallet a,
+.stat a,
+.extra,
+.rank,
+.codes a,
+.disclosure li span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.eyebrow {
+  font-size: 14px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+.eyebrow svg {
+  flex: none;
+}
+.wallet {
+  color: #fff;
+  background:
+    linear-gradient(
+      95deg,
+      #080808 7%,
+      #080808ed 27%,
+      #08080880 58%,
+      transparent
+    ),
+    url("/brand/ritual.jpg") right 42% / cover;
+}
+.number {
+  display: block;
+  font-size: clamp(25px, 2.15vw, 38px);
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.wallet strong {
+  font-size: clamp(32px, 2.8vw, 52px);
+  margin: 12px 0 14px;
+  max-width: 100%;
+  text-shadow: 0 1px 12px #0007;
+}
+.wallet a,
+.stat a,
+.codes a {
+  font-size: 13px;
+  font-weight: 600;
+}
+.wallet a {
+  padding: 0 16px;
+  min-height: 40px;
+  border-radius: 40px;
+  background: #f7f5ef;
+  color: #191815;
+  width: fit-content;
+}
+.wallet a:hover {
+  background: #fff;
+}
+.extra {
+  margin-top: 22px;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11px;
+  color: #e3e1db;
+  text-shadow: 0 1px 5px #000;
+}
+.extra b {
+  color: white;
+  font-weight: 600;
+  margin-left: 3px;
+}
+.extra span + span {
+  border-left: 1px solid #fff6;
+  padding-left: 14px;
+}
+.stat .eyebrow {
+  color: var(--muted);
+}
+.stat .number {
+  margin: 24px 0 6px;
+}
+.stat small {
+  margin-left: 4px;
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.stat p,
+.next p,
+.rank p,
+.disclosure p,
+.codes p {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.stat a,
+.codes a {
+  margin-top: auto;
+  padding-top: 16px;
+  width: 100%;
+  justify-content: space-between;
+  min-height: 43px;
+}
+.stat p {
+  padding-bottom: 16px;
+}
+.stat a {
+  border-top: 1px solid var(--line);
+}
+.stat a:hover,
+.codes a:hover,
+.latest a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.grid > .grade,
+.grid > .chart {
+  min-height: 331px;
+}
+.chart > *,
+.grade > *,
+.codes > * {
+  width: 100%;
+}
+.between nav {
+  display: flex;
+  gap: 2px;
+  border-radius: 12px;
+  padding: 3px;
+  background: var(--soft);
+}
+.between nav a {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 34px;
+  text-align: center;
+  width: 43px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.between nav a[aria-current] {
+  color: var(--mn-action-ink);
+  background: var(--mn-action);
+}
+.between nav a:hover {
+  box-shadow: inset 0 0 0 1px var(--muted);
+}
+.trend {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.chart .number {
+  margin-top: 5px;
+  font-size: clamp(24px, 2.1vw, 34px);
+}
+.plot {
+  display: flex;
+  gap: 12px;
+  height: 114px;
+  margin: 28px 6px 37px 0;
+  font: 10px/1.2 var(--mono);
+  color: var(--muted);
+}
+.ticks {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  margin: -6px 0;
+}
+.canvas {
+  flex: 1;
+  position: relative;
+  min-width: 0;
+}
+.canvas svg,
+.canvas input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--chart-ink);
+  overflow: visible;
+}
+.canvas input {
+  opacity: 0;
+  cursor: crosshair;
+}
+.canvas:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--muted);
+}
+.dot {
+  position: absolute;
+  translate: -50% -50%;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--surface);
+  background: var(--ink);
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #8883;
+}
+.value {
+  position: absolute;
+  bottom: calc(100% + 5px);
+  translate: -50% 0;
+  background: var(--ink);
+  color: var(--surface);
+  padding: 6px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.dates {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  top: calc(100% + 10px);
+  width: 100%;
+}
+.rank {
+  gap: 17px;
+  margin: 22px 0;
+}
+.rank strong {
+  font-size: clamp(21px, 1.8vw, 29px);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+.medal {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(
+    120deg,
+    #cabfa9,
+    #fffdf6 43%,
+    #d1c3a7 72%,
+    #fbf4e7
+  );
+  box-shadow:
+    0 2px 4px #4d391d23,
+    inset 0 0 0 1px #a692745e,
+    inset 0 0 0 5px #f7eedf88,
+    inset 0 0 0 6px #91785380;
+}
+.next {
+  margin-bottom: 16px;
+}
+.next > div {
+  font-size: 13px;
+}
+.next progress {
+  display: block;
+  width: 100%;
+  appearance: none;
+  border: none;
+  background: var(--soft);
+  height: 7px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 10px 0 12px;
+}
+.next progress::-webkit-progress-bar {
+  background: var(--soft);
+}
+.next progress::-webkit-progress-value {
+  background: var(--ink);
+  border-radius: 9px;
+}
+.next progress::-moz-progress-bar {
+  background: var(--ink);
+}
+.next p b {
+  color: var(--ink);
+}
+.disclosure {
+  margin: auto 0 -9px;
+  font-size: 12px;
+  width: 100%;
+}
+.disclosure summary {
+  font-weight: 600;
+  min-height: 40px;
+  padding: 9px 0;
+}
+.disclosure li {
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+}
+.disclosure li[aria-current] {
+  font-weight: 700;
+}
+.disclosure p {
+  margin: 8px 0 14px;
+}
+.disclosure ul {
+  max-height: 200px;
+  overflow: auto;
+}
+.latest :global(.tag) {
+  background: var(--soft);
+}
+.latest th,
+.latest td {
+  padding-inline: clamp(9px, 1.4vw, 23px);
+}
+.codes p {
+  margin: 18px 0 7px;
+}
+.codes > div {
+  padding: 5px 11px;
+  background: var(--soft);
+  border-radius: 10px;
+  font-size: 13px;
+  gap: 3px 8px;
+}
+.codes button {
+  font-size: 11px;
+  font-weight: 550;
+}
+.codes a {
+  margin-top: 6px;
+}
+@media (max-width: 1150px) {
+  .grid,
+  .overview {
+    gap: 13px;
+    margin-bottom: 13px;
+  }
+  .overview {
+    grid-template-columns: minmax(0, 1.55fr) repeat(2, minmax(0, 1fr));
+  }
+  .stat .number {
+    font-size: 22px;
+  }
+  .extra {
+    gap: 7px;
+  }
+  .extra span + span {
+    padding-left: 7px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1.45fr) minmax(276px, 1fr);
+  }
+  .between nav a {
+    width: 36px;
+  }
+  .latest th,
+  .latest td {
+    padding-inline: 7px;
+  }
+  .codes > div {
+    font-size: 12px;
+  }
+}
+@media (max-width: 970px) {
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .wallet {
+    grid-column: 1/-1;
+    background-position: right 35%;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .grid > .grade,
+  .grid > .chart {
+    min-height: 0;
+  }
+  .greeting a {
+    min-height: 42px;
+  }
+}
+@media (max-width: 600px) {
+  .greeting {
+    margin-bottom: 18px;
+  }
+  .greeting a {
+    padding: 0 14px;
+    font-size: 12px;
+  }
+  .grid,
+  .overview {
+    gap: 11px;
+    margin-bottom: 11px;
+  }
+  .overview > .stat {
+    padding: 14px 13px 8px;
+  }
+  .stat .eyebrow {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .stat .eyebrow svg {
+    width: 15px;
+  }
+  .stat .number {
+    font-size: clamp(18px, 5vw, 24px);
+    margin: 16px 0 5px;
+  }
+  .stat small {
+    font-size: 12px;
+  }
+  .stat p {
+    font-size: 12px;
+    padding-bottom: 12px;
+  }
+  .stat a {
+    min-height: 44px;
+    padding: 0;
+    font-size: 12px;
+  }
+  .extra {
+    font-size: 10px;
+    margin-top: 18px;
+  }
+  .wallet a {
+    min-height: 41px;
+  }
+  .between {
+    gap: 4px;
+  }
+  .chart .between h2 {
+    font-size: 16px;
+  }
+  .chart .number {
+    margin-top: 9px;
+  }
+  .between nav a {
+    width: 34px;
+    line-height: 35px;
+  }
+  .plot {
+    gap: 9px;
+    font-size: 9px;
+    height: 102px;
+  }
+  .latest table {
+    font-size: 11px;
+  }
+  .latest :global(.scroller) > table > thead th:nth-child(2),
+  .latest :global(.entry-row) > td:nth-child(2) {
+    display: none;
+  }
+  .latest :global(.entry-toggle) {
+    min-height: 32px;
+    gap: 3px;
+  }
+  .latest th,
+  .latest td {
+    padding: 8px;
+  }
+}
+@media (max-width: 380px) {
+  .overview > .stat {
+    padding-inline: 10px;
+  }
+  .stat .eyebrow svg {
+    display: none;
+  }
+  .stat .number {
+    font-size: 16px;
+  }
+  .chart .between h2 {
+    font-size: 15px;
+  }
+  .between nav a {
+    width: 31px;
+  }
+  .chart,
+  .latest :global(.card-top) {
+    padding: 13px;
+  }
+  .latest th,
+  .latest td {
+    padding-inline: 4px;
+  }
+}
+.compactDate {
+  display: none;
+}
+@media (max-width: 600px) {
+  .compactDate {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 7px 0;
+  }
+  .wallet {
+    background-image:
+      linear-gradient(90deg, #080808f2, #08080882 60%, #08080829),
+      url("/brand/ritual.jpg");
+  }
+}
+.split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 9px;
+}
+.split b {
+  font-weight: 600;
+  color: var(--ink);
+  margin-left: 3px;
+}
+.next p + p {
+  margin-top: 8px;
+}
+.overview .wallet a:focus-visible {
+  outline-color: white;
+}
